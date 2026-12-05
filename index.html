@@ -1,0 +1,997 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Case File #613 — For Maya</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Courier+Prime:ital,wght@0,400;0,700;1,400&family=IM+Fell+English:ital@0;1&family=Reenie+Beanie&family=Special+Elite&display=swap" rel="stylesheet">
+
+  <style>
+    /* ================================================================
+       CASE Nº 613 — shared look (same block in all four pages)
+       Night desk, manila folder, ledger paper, stamp red, pencil.
+       ================================================================ */
+    :root {
+      --night: #0e1620;
+      --blotter: #172330;
+      --manila: #d2ae6d;
+      --manila-d: #b48e4a;
+      --manila-l: #e3c995;
+      --paper: #e6e3d3;
+      --paper-d: #d3d0bc;
+      --ink: #1c2b4a;
+      --ink-soft: #4d5873;
+      --red: #b02a20;
+      --pencil: #5f5a52;
+      --lamp: #edbe62;
+      --cork: #8c6239;
+
+      --f-type: "Special Elite", "Courier Prime", "Courier New", monospace;
+      --f-body: "Courier Prime", "Courier New", monospace;
+      --f-book: "IM Fell English", Georgia, "Times New Roman", serif;
+      --f-hand: "Reenie Beanie", "Bradley Hand", "Segoe Print", cursive;
+
+      --grain-dark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .5 0 0 0 -.18'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+      --grain-light: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 .4 0 0 0 -.17'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; overflow-x: hidden; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background:
+        radial-gradient(ellipse 70% 45% at 50% -8%, rgba(237, 190, 98, .13), transparent 70%),
+        var(--night);
+      color: var(--paper);
+      font-family: var(--f-body);
+      font-size: 16px;
+      line-height: 1.55;
+      overflow-x: hidden;
+    }
+    body::before {
+      content: "";
+      position: fixed; inset: 0;
+      background-image: var(--grain-light);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    h1, h2, h3, p { margin: 0; }
+    button, input { font: inherit; color: inherit; }
+    button { cursor: pointer; }
+    a { color: inherit; }
+    :focus-visible { outline: 2px solid var(--lamp); outline-offset: 3px; }
+
+    .paper { background-color: var(--paper); background-image: var(--grain-dark); color: var(--ink); }
+    .hand { font-family: var(--f-hand); font-size: 1.5em; line-height: 1.1; color: var(--pencil); }
+
+    /* ---- Chapter tabs (the edge of the folder) ---- */
+    .rail {
+      position: relative; z-index: 5;
+      display: flex; align-items: flex-end; gap: 4px;
+      max-width: 1080px; margin: 0 auto; padding: 14px 18px 0;
+    }
+    .rail__tab {
+      display: flex; align-items: center; gap: 8px;
+      padding: 9px 14px 6px;
+      background: var(--manila-d); color: var(--ink);
+      font-family: var(--f-type); font-size: 14px; line-height: 1; white-space: nowrap;
+      text-decoration: none;
+      border-radius: 7px 7px 0 0;
+      opacity: .72;
+    }
+    .rail__tab:hover { opacity: 1; }
+    .rail__tab b { font-weight: 400; }
+    .rail__tab span { display: none; }
+    .rail__tab.is-current { background: var(--manila); opacity: 1; padding-top: 13px; }
+    .rail__tab.is-current span { display: inline; }
+    .rail__tab.is-solved::after {
+      content: ""; width: 6px; height: 11px; margin: -4px 2px 0 2px;
+      border: solid var(--red); border-width: 0 2.5px 2.5px 0;
+      transform: rotate(40deg);
+    }
+    .rail__file { margin-left: auto; padding-bottom: 7px; font-family: var(--f-type); font-size: 13px; color: var(--manila); opacity: .8; white-space: nowrap; }
+    @media (min-width: 680px) { .rail__tab span { display: inline; } }
+
+    /* ---- Buttons: typed labels, not pills ---- */
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+      padding: 13px 22px 11px;
+      background: var(--ink); color: var(--paper);
+      border: 0; border-radius: 3px;
+      font-family: var(--f-type); font-size: 16px; line-height: 1.2; text-decoration: none;
+      box-shadow: 3px 3px 0 rgba(0, 0, 0, .32);
+      transition: transform .12s ease, box-shadow .12s ease;
+    }
+    .btn:hover { transform: translate(-1px, -1px); box-shadow: 4px 4px 0 rgba(0, 0, 0, .32); }
+    .btn:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 rgba(0, 0, 0, .32); }
+    .btn:disabled { opacity: .45; cursor: not-allowed; transform: none; box-shadow: 3px 3px 0 rgba(0, 0, 0, .2); }
+    .btn--red { background: var(--red); color: #fbf3e4; }
+    .btn--line { background: transparent; color: inherit; box-shadow: none; border: 1.5px solid currentColor; }
+    .btn--line:hover, .btn--line:active { box-shadow: none; }
+
+    /* ---- Rubber stamp ---- */
+    .stamp {
+      display: inline-block;
+      padding: 5px 12px 2px;
+      border: 2.5px solid var(--red); border-radius: 4px;
+      color: var(--red);
+      font-family: var(--f-type); font-size: 15px; letter-spacing: .14em; text-transform: uppercase; line-height: 1.2;
+      transform: rotate(-6deg);
+      opacity: .82;
+      mix-blend-mode: multiply;
+    }
+    @keyframes stampDown {
+      0% { transform: rotate(-6deg) scale(2.2); opacity: 0; }
+      60% { transform: rotate(-6deg) scale(.94); opacity: .9; }
+      100% { transform: rotate(-6deg) scale(1); opacity: .82; }
+    }
+    .stamp--thud { animation: stampDown .38s cubic-bezier(.3, 1.3, .5, 1) both; }
+
+    /* ---- Paper sheet dialogs ---- */
+    dialog.sheet {
+      width: min(560px, calc(100vw - 28px));
+      max-height: calc(100vh - 36px);
+      padding: 26px 22px 22px;
+      border: 0; border-radius: 2px;
+      background-color: var(--paper); background-image: var(--grain-dark); color: var(--ink);
+      box-shadow: 0 30px 80px rgba(0, 0, 0, .6);
+      overflow-y: auto;
+    }
+    dialog.sheet::backdrop { background: rgba(7, 11, 17, .78); }
+    .sheet__close {
+      position: absolute; top: 8px; right: 10px;
+      width: 36px; height: 36px;
+      background: none; border: 0;
+      font-family: var(--f-type); font-size: 22px; color: var(--ink-soft);
+    }
+    .sheet__tag { font-family: var(--f-type); font-size: 13px; color: var(--red); }
+    .sheet h3 { font-family: var(--f-type); font-weight: 400; font-size: 24px; line-height: 1.2; margin: 2px 0 12px; }
+
+    /* ---- Field-notebook hints ---- */
+    .hints { margin-top: 18px; padding-top: 14px; border-top: 1px dashed rgba(28, 43, 74, .35); }
+    .hints__ask { background: none; border: 0; padding: 4px 0; font-family: var(--f-body); font-size: 14px; color: var(--ink-soft); text-decoration: underline; text-underline-offset: 3px; }
+    .hints__ask:disabled { text-decoration: none; opacity: .6; cursor: default; }
+    .hints__list { margin: 6px 0 0; padding: 0 0 0 4px; list-style: none; }
+    .hints__list li { font-family: var(--f-hand); font-size: 25px; line-height: 1.12; color: var(--pencil); margin-top: 8px; }
+    .on-dark .hints { border-top-color: rgba(230, 227, 211, .25); }
+    .on-dark .hints__ask { color: var(--paper-d); }
+    .on-dark .hints__list li { color: var(--manila-l); }
+
+    /* ---- Evidence tag that carries a digit of the code ---- */
+    .fragment {
+      position: relative;
+      display: grid; grid-template-columns: auto 1fr; gap: 6px 20px; align-items: center;
+      max-width: 520px; margin: 0 auto;
+      padding: 22px 24px 20px 46px;
+      background-color: var(--manila); background-image: var(--grain-dark); color: var(--ink);
+      clip-path: polygon(26px 0, 100% 0, 100% 100%, 26px 100%, 0 50%);
+      filter: drop-shadow(0 14px 22px rgba(0, 0, 0, .45));
+    }
+    .fragment::before {
+      content: ""; position: absolute; left: 20px; top: 50%;
+      width: 12px; height: 12px; margin-top: -6px; border-radius: 50%;
+      background: var(--night); box-shadow: 0 0 0 3px var(--manila-d);
+    }
+    .fragment__digit {
+      grid-row: span 2;
+      font-family: var(--f-type); font-size: 76px; line-height: .9;
+      padding: 8px 14px 0; border: 2.5px solid var(--ink); border-radius: 3px;
+    }
+    .fragment__label { font-family: var(--f-type); font-size: 18px; line-height: 1.25; align-self: end; }
+    .fragment__line { font-family: var(--f-hand); font-size: 25px; line-height: 1.1; color: var(--ink-soft); align-self: start; }
+    .fragment-wrap { text-align: center; }
+    .fragment-wrap .btn { margin-top: 26px; }
+
+    /* ---- Small typed toast ---- */
+    .toast {
+      position: fixed; left: 50%; top: 14px; z-index: 3000;
+      transform: translate(-50%, -20px);
+      width: max-content;
+      max-width: calc(100vw - 32px);
+      padding: 10px 16px 8px;
+      background: var(--paper); color: var(--ink);
+      font-family: var(--f-body); font-size: 14px;
+      border-left: 5px solid var(--red);
+      box-shadow: 0 12px 30px rgba(0, 0, 0, .5);
+      opacity: 0; pointer-events: none;
+      transition: opacity .25s ease, transform .25s ease;
+    }
+    .toast.is-on { opacity: 1; transform: translate(-50%, 0); }
+
+    @keyframes nudge { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
+    .nudge { animation: nudge .3s ease; }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+      html { scroll-behavior: auto; }
+    }
+
+    /* ================================================================
+       CHAPTER I — the folder on the desk, and the evidence board
+       ================================================================ */
+    .cover { position: relative; z-index: 1; max-width: 1000px; margin: 0 auto; padding: 0 18px 64px; }
+
+    .folder {
+      position: relative;
+      padding: clamp(22px, 4.5vw, 46px);
+      background-color: var(--manila); background-image: var(--grain-dark); color: var(--ink);
+      border-radius: 0 12px 5px 5px;
+      box-shadow: inset 0 1px 0 var(--manila-l), 0 34px 70px rgba(0, 0, 0, .55);
+    }
+    .folder__grid { display: grid; gap: 30px; }
+    @media (min-width: 860px) { .folder__grid { grid-template-columns: 1fr 1fr; gap: 44px; align-items: start; } }
+
+    .archive { font-family: var(--f-type); font-size: 13px; letter-spacing: .08em; color: var(--red); }
+    .archive + .made { font-size: 14px; color: var(--ink-soft); margin-top: 2px; }
+
+    /* The title is typed on the folder's label, the way a real file is named. */
+    .file-label {
+      margin-top: 22px;
+      padding: 16px 18px 12px;
+      background: #f3f0e2;
+      border-top: 12px solid var(--red);
+      box-shadow: 1px 2px 0 rgba(0, 0, 0, .18);
+      transform: rotate(-.8deg);
+    }
+    .file-label h1 { font-family: var(--f-type); font-weight: 400; font-size: clamp(30px, 6.2vw, 54px); line-height: 1.08; letter-spacing: -.01em; }
+    .file-label small { display: block; margin-top: 10px; font-family: var(--f-type); font-size: 13px; color: var(--ink-soft); }
+
+    .epigraph { margin-top: 26px; font-family: var(--f-book); font-style: italic; font-size: clamp(21px, 3vw, 26px); line-height: 1.3; max-width: 22em; }
+    .cover .stamp { margin-top: 22px; font-size: 17px; }
+
+    .memo {
+      position: relative;
+      padding: 30px 22px 22px;
+      box-shadow: 2px 8px 18px rgba(0, 0, 0, .28);
+      transform: rotate(.7deg);
+    }
+    .memo::before { /* paperclip */
+      content: ""; position: absolute; top: -14px; left: 28px;
+      width: 16px; height: 46px;
+      border: 2.5px solid #8a8f98; border-radius: 9px;
+      box-shadow: inset 0 0 0 3px var(--paper), inset 0 0 0 5px #8a8f98;
+    }
+    .memo p { font-size: 15.5px; }
+    .memo p + p { margin-top: 14px; }
+    .memo strong { font-weight: 700; }
+    .memo p.memo__turn { margin-top: 18px; text-align: right; transform: rotate(-2deg); color: var(--red); font-size: 30px; }
+
+    .leads { margin-top: 34px; padding-top: 22px; border-top: 1.5px dashed rgba(28, 43, 74, .4); }
+    .leads__head { display: flex; justify-content: space-between; gap: 12px; align-items: baseline; font-family: var(--f-type); font-size: 14px; }
+    .leads__row { display: grid; gap: 10px; margin-top: 12px; }
+    @media (min-width: 620px) { .leads__row { grid-template-columns: repeat(3, 1fr); } }
+    .lead {
+      text-align: left; padding: 12px 14px 10px;
+      background: rgba(243, 240, 226, .55); border: 0; border-left: 4px solid var(--ink);
+      color: var(--ink);
+      transition: background .15s ease;
+    }
+    .lead:hover, .lead.is-read { background: #f3f0e2; }
+    .lead.is-read { border-left-color: var(--red); }
+    .lead b { display: block; font-family: var(--f-type); font-weight: 400; font-size: 12px; color: var(--red); }
+    .lead strong { display: block; font-family: var(--f-type); font-weight: 400; font-size: 17px; }
+    .lead span { font-size: 13px; color: var(--ink-soft); }
+    .leads__readout { margin-top: 12px; padding: 0 4px; font-family: var(--f-hand); font-size: 26px; line-height: 1.1; color: var(--ink); min-height: 1.1em; }
+
+    .cover__go { margin-top: 28px; display: flex; flex-wrap: wrap; align-items: center; gap: 14px 20px; }
+    .cover__go span { font-size: 14px; color: var(--ink-soft); }
+
+    /* ---- The board ---- */
+    .board { position: relative; z-index: 1; max-width: 1080px; margin: 0 auto; padding: 16px 18px 70px; scroll-margin-top: 10px; }
+    .board__head { display: grid; gap: 8px; margin-bottom: 22px; max-width: 46em; }
+    .board__head h2 { font-family: var(--f-type); font-weight: 400; font-size: clamp(28px, 4.6vw, 42px); line-height: 1.1; color: var(--manila-l); }
+    .board__head p { color: var(--paper-d); }
+    .board__count { font-family: var(--f-type); color: var(--lamp); }
+
+    .cork {
+      position: relative;
+      display: grid; grid-template-columns: repeat(2, 1fr); gap: 30px 16px;
+      padding: 30px 16px 26px;
+      background-color: var(--cork);
+      background-image: var(--grain-dark), radial-gradient(rgba(60, 35, 15, .35) 1px, transparent 1.6px), radial-gradient(rgba(255, 220, 170, .18) 1px, transparent 1.4px);
+      background-size: auto, 13px 13px, 17px 17px;
+      background-position: 0 0, 0 0, 6px 9px;
+      border: 12px solid #3b2a1c;
+      box-shadow: inset 0 0 0 2px #2a1d12, inset 0 10px 40px rgba(0, 0, 0, .35), 0 30px 60px rgba(0, 0, 0, .5);
+    }
+    @media (min-width: 880px) { .cork { grid-template-columns: repeat(4, 1fr); gap: 44px 30px; padding: 44px 36px 40px; } }
+
+    .strings { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 2; overflow: visible; }
+    .strings line { stroke: var(--red); stroke-width: 2; stroke-linecap: round; filter: drop-shadow(0 2px 1px rgba(0, 0, 0, .45)); }
+    @keyframes pull { from { stroke-dashoffset: var(--len); } to { stroke-dashoffset: 0; } }
+    .strings line.is-new { stroke-dasharray: var(--len); animation: pull .7s ease-out both; }
+
+    .exhibit {
+      position: relative; z-index: 1;
+      display: block; width: 100%;
+      padding: 14px 10px 10px;
+      border: 0; text-align: left;
+      background-color: var(--paper); background-image: var(--grain-dark); color: var(--ink);
+      box-shadow: 2px 7px 14px rgba(0, 0, 0, .4);
+      transform: rotate(var(--tilt, 0deg));
+      transition: transform .18s ease;
+    }
+    .exhibit:hover { transform: rotate(0deg) translateY(-3px); }
+    .exhibit:nth-child(2) { --tilt: -1.6deg; } .exhibit:nth-child(3) { --tilt: 1.2deg; }
+    .exhibit:nth-child(4) { --tilt: -.6deg; } .exhibit:nth-child(5) { --tilt: 1.8deg; }
+    .exhibit:nth-child(6) { --tilt: -1.3deg; } .exhibit:nth-child(8) { --tilt: 1.1deg; }
+    .exhibit--bag { order: 9; grid-column: 1 / -1; --tilt: .4deg; background-color: var(--manila); }
+    @media (min-width: 880px) { .exhibit--bag { order: 0; grid-column: span 2; } }
+
+    .pin {
+      position: absolute; top: -7px; left: 50%; z-index: 3;
+      width: 14px; height: 14px; margin-left: -7px; border-radius: 50%;
+      background: radial-gradient(circle at 35% 30%, #ea7468, var(--red) 58%, #6d150f);
+      box-shadow: 0 3px 3px rgba(0, 0, 0, .45);
+    }
+    .exhibit__art { display: block; width: 100%; height: 96px; margin-bottom: 8px; }
+    .exhibit__art text { font-family: "Special Elite", "Courier New", monospace; fill: #1c2b4a; }
+    .exhibit__tag { display: block; font-family: var(--f-type); font-size: 12px; color: var(--red); }
+    .exhibit__name { display: block; font-family: var(--f-type); font-size: 16px; line-height: 1.2; }
+    .exhibit__state { position: absolute; right: 6px; top: 12px; z-index: 2; font-size: 11px; padding: 3px 7px 1px; border-width: 2px; background: rgba(230, 227, 211, .6); }
+    .exhibit--bag .exhibit__lock { display: block; margin-top: 4px; font-size: 13px; color: var(--ink-soft); }
+
+    /* ---- Examination sheet ---- */
+    .exam__report { font-size: 15.5px; }
+    .exam__ask { margin: 14px 0 12px; font-family: var(--f-type); font-size: 18px; line-height: 1.3; }
+    .exam__feedback { min-height: 1.5em; margin-top: 12px; font-size: 14.5px; color: var(--red); }
+    .exam__finding { margin-top: 16px; padding: 14px 16px 12px; background: rgba(28, 43, 74, .07); border-left: 4px solid var(--ink); }
+    .exam__finding .stamp { float: right; margin: 0 0 6px 10px; font-size: 12px; }
+    .exam__finding p { font-size: 15.5px; }
+    .exam__done { margin-top: 16px; }
+
+    .opts { display: grid; gap: 8px; }
+    .opt {
+      text-align: left; padding: 11px 14px 9px;
+      background: rgba(255, 255, 255, .35); border: 1.5px solid var(--ink); border-radius: 2px;
+      font-family: var(--f-body); font-size: 16px; color: var(--ink);
+    }
+    .opt:hover:not(:disabled) { background: #f6f3e6; }
+    .opt.is-wrong { text-decoration: line-through; opacity: .45; border-style: dashed; }
+    .opt.is-right, .opt.is-on { background: var(--ink); color: var(--paper); }
+    .opt:disabled { cursor: default; }
+
+    .spines { display: flex; align-items: flex-end; gap: 5px; margin-top: 26px; padding: 0 6px; border-bottom: 8px solid #3b2a1c; min-height: 190px; }
+    .spine {
+      flex: 1 1 0; min-width: 0; height: var(--h, 170px);
+      writing-mode: vertical-rl; text-align: center;
+      padding: 10px 0; border: 0; border-radius: 2px 2px 0 0;
+      background: var(--c, #1c2b4a); color: #f1e6c8;
+      font-family: var(--f-book); font-size: 15px; line-height: 1.1; letter-spacing: .04em;
+      box-shadow: inset 0 14px 0 rgba(255, 255, 255, .08), inset 0 -18px 0 rgba(0, 0, 0, .18);
+      transition: transform .18s ease;
+    }
+    .spine.is-on { transform: translateY(-16px); outline: 2px solid var(--red); outline-offset: 2px; }
+    .spines + .btn { margin-top: 16px; }
+
+    .typed { display: flex; gap: 10px; flex-wrap: wrap; }
+    .typed input {
+      flex: 1 1 160px; min-width: 0;
+      padding: 11px 12px 8px;
+      background: rgba(255, 255, 255, .5); border: 0; border-bottom: 2px solid var(--ink); border-radius: 0;
+      font-family: var(--f-type); font-size: 20px; letter-spacing: .12em; text-transform: uppercase;
+    }
+
+    .match { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 14px; }
+    .match .opt { text-align: center; padding-left: 8px; padding-right: 8px; }
+    .match .opt.is-right { background: transparent; color: var(--ink-soft); border-style: dashed; }
+    .match__col { display: grid; gap: 8px; align-content: start; }
+    .match__col > small { font-family: var(--f-type); font-size: 12px; color: var(--ink-soft); }
+
+    .capsule-digits { display: flex; gap: 10px; }
+    .capsule-digits .opt { flex: 1; text-align: center; font-family: var(--f-type); font-size: 34px; padding: 12px 0 6px; }
+
+    .verdict { position: relative; z-index: 1; max-width: 1080px; margin: 0 auto; padding: 0 18px 90px; scroll-margin-top: 30px; }
+
+    .colophon { position: relative; z-index: 1; padding: 0 18px 30px; text-align: center; font-size: 13px; color: var(--paper-d); opacity: .75; }
+    .colophon button { background: none; border: 0; padding: 0; text-decoration: underline; text-underline-offset: 3px; color: inherit; font-size: 13px; }
+  </style>
+</head>
+
+<body>
+
+  <nav class="rail" data-current="a" aria-label="Chapters of the case"></nav>
+
+  <!-- ============================================================= -->
+  <!-- THE FOLDER: briefing                                          -->
+  <!-- ============================================================= -->
+  <section class="cover">
+    <div class="folder">
+      <div class="folder__grid">
+        <div>
+          <p class="archive">BEIKA SPECIAL ARCHIVE &mdash; CONFIDENTIAL</p>
+          <p class="made">Made for <strong>Maya</strong></p>
+
+          <div class="file-label">
+            <h1>A Little Mystery For Maya</h1>
+            <small>Case #613 &mdash; personal file</small>
+          </div>
+
+          <p class="epigraph">&ldquo;Some things are better left as a mystery... at least for now.&rdquo;</p>
+          <span class="stamp">Stage 01 of 03</span>
+        </div>
+
+        <div class="memo paper">
+          <p>Okay Maya, I made something for you. But before you get to the actual surprise, there's a little challenge you need to solve.</p>
+          <p>There are <strong>three mysteries</strong> waiting for you in this file. They aren't there randomly: a detective you know by heart, the <strong>10 songs</strong> you love, and one page from a book. Each one hides one digit of a <strong>three-digit code</strong>.</p>
+          <p>Take your time, check everything carefully, and see if you can figure it out. The last part is waiting for you on the other side.</p>
+          <p class="memo__turn hand">Your turn, detective</p>
+        </div>
+      </div>
+
+      <div class="leads">
+        <div class="leads__head">
+          <span>A few things that might help:</span>
+          <span id="clue-status">0 / 3 Checked</span>
+        </div>
+        <div class="leads__row">
+          <button type="button" class="lead" onclick="inspectPreliminaryClue(0, this)">
+            <b>CLUE #01</b><strong>The Detective</strong><span>Pay attention to the details</span>
+          </button>
+          <button type="button" class="lead" onclick="inspectPreliminaryClue(1, this)">
+            <b>CLUE #02</b><strong>The Songs</strong><span>The order matters</span>
+          </button>
+          <button type="button" class="lead" onclick="inspectPreliminaryClue(2, this)">
+            <b>CLUE #03</b><strong>The Code</strong><span>Three digits to unlock it</span>
+          </button>
+        </div>
+        <p id="preliminary-readout" class="leads__readout" aria-live="polite"></p>
+      </div>
+
+      <div class="cover__go">
+        <a class="btn btn--red" href="#board">Let's see what you've got</a>
+        <span>Next up: The Detective's Case</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================= -->
+  <!-- MYSTERY 01: the evidence board                                -->
+  <!-- ============================================================= -->
+  <section class="board" id="board">
+    <div class="board__head">
+      <h2>The Detective's Case</h2>
+      <p>Six exhibits are pinned to the board, and one bag is still sealed. Tap an exhibit to examine it. The bag opens once the other six are stamped.</p>
+      <p class="board__count" id="boardCount" aria-live="polite">0 of 6 examined</p>
+    </div>
+    <div class="cork" id="cork"></div>
+  </section>
+
+  <section class="verdict" id="verdict" hidden></section>
+
+  <footer class="colophon">
+    Case File #613 &mdash; Made for Maya &hearts;<br>
+    <button type="button" id="resetCase">Start the case over</button>
+  </footer>
+
+  <!-- Examination sheet (one dialog, filled per exhibit) -->
+  <dialog class="sheet" id="exam" aria-labelledby="examName">
+    <button type="button" class="sheet__close" id="examClose" aria-label="Back to the board">&times;</button>
+    <p class="sheet__tag" id="examTag"></p>
+    <h3 id="examName"></h3>
+    <p class="exam__report" id="examReport"></p>
+    <p class="exam__ask" id="examAsk"></p>
+    <div id="examBody"></div>
+    <p class="exam__feedback" id="examFeedback" aria-live="polite"></p>
+    <div id="examHints"></div>
+    <div class="exam__finding" id="examFinding" hidden></div>
+    <button type="button" class="btn exam__done" id="examDone" hidden>Back to the board</button>
+  </dialog>
+
+  <script>
+    /* ================================================================
+       CASE Nº 613 — shared notebook (same block in all four pages)
+       Remembers which digits Maya has found, draws the chapter tabs,
+       and provides hints + toasts. Storage is a convenience only:
+       every digit is also shown on screen when it is found.
+       ================================================================ */
+    const CaseFile = (() => {
+      const KEY = "maya-case-613";
+      let state = {};
+      try { state = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { state = {}; }
+      const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) { /* private mode: keep in memory */ } };
+
+      const CHAPTERS = [
+        { key: "a", numeral: "I", title: "The detective", href: "index.html" },
+        { key: "m", numeral: "II", title: "The mixtape", href: "indexm.html" },
+        { key: "l", numeral: "III", title: "The page", href: "indexl.html" },
+        { key: "v", numeral: "", title: "The vault", href: "indexa.html" }
+      ];
+
+      function renderRail() {
+        const nav = document.querySelector(".rail");
+        if (!nav) return;
+        const current = nav.dataset.current;
+        nav.innerHTML = CHAPTERS.map(c => {
+          const cls = ["rail__tab", c.key === current ? "is-current" : "", state[c.key] != null ? "is-solved" : ""].join(" ");
+          return `<a class="${cls}" href="${c.href}"${c.key === current ? ' aria-current="page"' : ""}>${c.numeral ? `<b>${c.numeral}</b>` : ""}<span>${c.title}</span></a>`;
+        }).join("") + `<span class="rail__file">Case Nº 613</span>`;
+      }
+
+      let toastTimer = null;
+      function toast(message) {
+        let el = document.querySelector(".toast");
+        if (!el) {
+          el = document.createElement("div");
+          el.className = "toast";
+          el.setAttribute("role", "status");
+          document.body.appendChild(el);
+        }
+        el.textContent = message;
+        el.classList.add("is-on");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.classList.remove("is-on"), 3200);
+      }
+
+      /* Progressive hints: one more pencilled line each time she asks. */
+      function hints(container, list) {
+        container.innerHTML = "";
+        if (!list || !list.length) return;
+        container.className = "hints";
+        const ask = document.createElement("button");
+        ask.type = "button";
+        ask.className = "hints__ask";
+        const shown = document.createElement("ol");
+        shown.className = "hints__list";
+        let next = 0;
+        const label = () => {
+          if (next === 0) return "Ask for a hint";
+          if (next >= list.length) return "That was the last hint";
+          return `Another hint (${next + 1} of ${list.length})`;
+        };
+        ask.textContent = label();
+        ask.addEventListener("click", () => {
+          if (next >= list.length) return;
+          const li = document.createElement("li");
+          li.textContent = list[next];
+          shown.appendChild(li);
+          next += 1;
+          ask.textContent = label();
+          if (next >= list.length) ask.disabled = true;
+        });
+        container.append(ask, shown);
+      }
+
+      /* The manila tag that hands over one digit of the code. */
+      function fragmentHTML({ digit, label, line, href, cta }) {
+        return `
+          <div class="fragment-wrap">
+            <div class="fragment">
+              <div class="fragment__digit">${digit}</div>
+              <div class="fragment__label">${label}</div>
+              <div class="fragment__line">${line}</div>
+            </div>
+            <div><a class="btn btn--red" href="${href}">${cta}</a></div>
+          </div>`;
+      }
+
+      const norm = s => String(s).toLowerCase().replace(/[^a-z0-9]/g, "");
+
+      document.addEventListener("DOMContentLoaded", renderRail);
+
+      return {
+        get: key => state[key],
+        set(key, value) { state[key] = value; save(); renderRail(); },
+        reset() { state = {}; save(); renderRail(); },
+        renderRail, toast, hints, fragmentHTML, norm
+      };
+    })();
+
+    /* ================================================================
+       Briefing: the three preliminary clues
+       ================================================================ */
+    const prelimNotes = [
+      "Seven exhibits on the board below. Examine every one. The sealed bag opens last, and it holds your first digit.",
+      "Three artists share one tape: Olivia Rodrigo, Laufey, and Conan Gray. Ten statements, ten songs. Match them all and the tape tells you something.",
+      "One digit per mystery, in the order you solve them. Once you have all three, you can unlock the final page and read what's waiting for you."
+    ];
+    const inspectedSet = new Set();
+
+    function inspectPreliminaryClue(idx, button) {
+      inspectedSet.add(idx);
+      if (button) button.classList.add("is-read");
+      document.getElementById("preliminary-readout").textContent = prelimNotes[idx];
+      document.getElementById("clue-status").textContent = `${inspectedSet.size} / 3 Checked`;
+    }
+
+    /* ================================================================
+       Exhibit artwork (small inline drawings)
+       ================================================================ */
+    const INK = "#1c2b4a";
+    function keypadArt() {
+      const keys = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "*", "0", "#"];
+      return keys.map((k, i) => {
+        const x = 50 + (i % 3) * 21, y = 3 + Math.floor(i / 3) * 20;
+        return `<rect x="${x}" y="${y}" width="18" height="17" rx="2" fill="#f4efdc" stroke="${INK}"/><text x="${x + 9}" y="${y + 13}" font-size="10" text-anchor="middle">${k}</text>`;
+      }).join("");
+    }
+    function noteGroup(x) {
+      const pts = [[x, 56], [x + 11, 48], [x + 22, 40]];
+      return pts.map(([cx, cy]) => `<ellipse cx="${cx}" cy="${cy}" rx="4.6" ry="3.3" transform="rotate(-20 ${cx} ${cy})"/><line x1="${cx + 4.2}" y1="${cy - 1}" x2="${cx + 4.2}" y2="${cy - 24}" stroke="${INK}" stroke-width="1.3"/>`).join("") +
+        `<line x1="${x + 4.2}" y1="32" x2="${x + 26.2}" y2="16" stroke="${INK}" stroke-width="3"/>`;
+    }
+    const ART = {
+      ticket: `<path d="M4 6h152v24a8 8 0 0 0 0 16v32H4V54a8 8 0 0 0 0-16z" fill="#f1e9cf" stroke="${INK}" stroke-width="1.5"/><line x1="114" y1="9" x2="114" y2="75" stroke="${INK}" stroke-dasharray="3 4"/><text x="16" y="36" font-size="15">ADMIT ONE</text><text x="16" y="53" font-size="8.5">ROLLER COASTER</text><text x="16" y="66" font-size="8">evening entry</text><text x="134" y="46" font-size="9" text-anchor="middle" transform="rotate(90 134 43)">No 0001</text>`,
+      shelf: `<rect x="8" y="74" width="144" height="6" fill="#3b2a1c"/><rect x="22" y="20" width="20" height="54" fill="#7a2f2a"/><rect x="44" y="10" width="24" height="64" fill="${INK}"/><rect x="70" y="26" width="18" height="48" fill="#5d6b3c"/><rect x="90" y="14" width="26" height="60" fill="#8a6a2f"/><rect x="120" y="22" width="20" height="52" fill="#3d3550" transform="rotate(7 130 74)"/><g fill="#e3c995"><rect x="22" y="28" width="20" height="2"/><rect x="44" y="20" width="24" height="2"/><rect x="44" y="62" width="24" height="2"/><rect x="70" y="34" width="18" height="2"/><rect x="90" y="24" width="26" height="2"/><rect x="90" y="30" width="26" height="1"/></g>`,
+      card: `<g transform="rotate(-5 80 42)"><rect x="28" y="12" width="104" height="60" fill="#fbfaf3" stroke="${INK}"/><text x="80" y="56" text-anchor="middle" style="font-family:'Reenie Beanie','Bradley Hand',cursive" font-size="44">1412</text></g>`,
+      score: `<rect x="8" y="6" width="144" height="72" fill="#f4efdc"/><g stroke="${INK}" stroke-width=".9"><line x1="16" y1="28" x2="144" y2="28"/><line x1="16" y1="36" x2="144" y2="36"/><line x1="16" y1="44" x2="144" y2="44"/><line x1="16" y1="52" x2="144" y2="52"/><line x1="16" y1="60" x2="144" y2="60"/></g><g fill="${INK}">${noteGroup(26)}${noteGroup(66)}${noteGroup(106)}</g>`,
+      tab: `<path d="M50 4h60v70l-7.5 6-7.5-6-7.5 6-7.5-6-7.5 6-7.5-6-7.5 6-7.5-6z" fill="#fbfaf3" stroke="${INK}"/><text x="58" y="20" font-size="8.5">1 RYE</text><text x="58" y="33" font-size="8.5">1 BOURBON</text><text x="58" y="46" font-size="8.5">1 SHERRY</text><text x="58" y="59" font-size="8.5">1 KIR</text><line x1="58" y1="65" x2="102" y2="65" stroke="${INK}" stroke-dasharray="2 3"/>`,
+      keypad: keypadArt(),
+      capsule: `<rect x="34" y="6" width="132" height="72" rx="3" fill="rgba(255,255,255,.4)" stroke="${INK}" stroke-width="1.2"/><rect x="34" y="6" width="132" height="15" fill="#b02a20"/><text x="100" y="17.5" text-anchor="middle" font-size="9" style="fill:#fbf3e4" letter-spacing="2">SEALED EVIDENCE</text><g transform="rotate(-16 100 50)"><rect x="74" y="40" width="52" height="20" rx="10" fill="#fbfaf3" stroke="${INK}"/><path d="M100 40h16a10 10 0 0 1 0 20h-16z" fill="#b02a20"/></g>`
+    };
+
+    /* ================================================================
+       The exhibits
+       ================================================================ */
+    const EXHIBITS = [
+      {
+        id: "ticket", tag: "Exhibit A", name: "Ticket stub", type: "choice",
+        report: "Found in the pocket of a school blazer. One evening a high-school detective left his date at the gate of an amusement park to follow two men in black. Nobody has seen him at that height since.",
+        ask: "Which park printed this ticket?",
+        options: ["Miracle Land", "Tropical Land", "Bell Tree Tower", "Touto Aquarium"], answer: 1,
+        wrong: { 0: "Miracle Land is the one with the wristbands. A different night.", 2: "Bell Tree Tower is where the sniper was. Not there.", 3: "The aquarium has the big wheel, not this roller coaster." },
+        hints: ["This is chapter one. Think of the roller coaster.", "Two words. The second is Land, and no miracle happened there."],
+        finding: "Tropical Land. A roller coaster, a murder solved in minutes, then a blow from behind. Everything starts with this ticket."
+      },
+      {
+        id: "shelf", tag: "Exhibit B", name: "Two book spines", type: "pick",
+        report: "Asked for his name with no time to think, the boy looked at the shelves of his father's library and built one out of two spines.",
+        ask: "Pull the two books he borrowed it from.",
+        options: [
+          { label: "Agatha Christie", c: "#7a2f2a", h: 168 },
+          { label: "Edogawa Ranpo", c: "#1c2b4a", h: 186 },
+          { label: "Maurice Leblanc", c: "#5d6b3c", h: 156 },
+          { label: "Arthur Conan Doyle", c: "#8a6a2f", h: 180 },
+          { label: "Ellery Queen", c: "#3d3550", h: 164 }
+        ],
+        answer: [1, 3],
+        hints: ["His first name belongs to a doctor who wrote about a consulting detective.", "His family name is Japanese. Only one spine on this shelf is."],
+        finding: "Edogawa from Ranpo, Conan from Doyle. A lie told in a library, and he has answered to it ever since."
+      },
+      {
+        id: "card", tag: "Exhibit C", name: "Calling card", type: "text",
+        report: "A phantom thief the police knew only by a number: 1412. Then a novelist glanced at a reporter's hurried scrawl of those four digits and read a word instead.",
+        ask: "Type the word he saw.",
+        accept: ["kid", "kaitokid", "kaitoukid", "thekid", "kidthephantomthief"],
+        placeholder: "one word",
+        hints: ["Write 1412 quickly and badly. Now read it as letters.", "The 1 and the 4 lean together into a single letter. Three letters in all."],
+        finding: "KID. The novelist was Kudo Yusaku, and the name has been on every calling card since."
+      },
+      {
+        id: "score", tag: "Exhibit D", name: "Sheet music", type: "choice",
+        report: "Tsukikage Island. A piano the villagers called cursed, and one piece heard before each death.",
+        ask: "Which piece was it?",
+        options: ["Clair de Lune", "Für Elise", "Moonlight Sonata", "Amazing Grace"], answer: 2,
+        wrong: { 0: "Right moon, wrong composer.", 1: "Right composer, wrong piece.", 3: "That hymn belongs to another case entirely." },
+        hints: ["The island's name means moon shadow.", "Beethoven wrote it. Debussy's moonlight is a different piece."],
+        finding: "Beethoven's Moonlight Sonata. The culprit stayed at the piano while the hall burned. It is the one Conan could not save, and the case he still carries."
+      },
+      {
+        id: "tab", tag: "Exhibit E", name: "Bar tab", type: "match",
+        report: "Four drinks on one tab, and every one of them is a codename. Nobody at this table used a real name.",
+        ask: "Return each glass to the person who answered to it.",
+        pairs: [["Sherry", "Haibara Ai"], ["Rye", "Akai Shuichi"], ["Bourbon", "Amuro Tooru"], ["Kir", "Mizunashi Rena"]],
+        rightOrder: [2, 3, 0, 1],
+        hints: ["Two of these four were FBI and CIA the whole time.", "Sherry made the capsule. Bourbon serves coffee one floor below a detective agency."],
+        finding: "A chemist who ran, an FBI sniper, a secret policeman who makes sandwiches, and a newscaster working for the CIA. The Organization has a hiring problem."
+      },
+      {
+        id: "keypad", tag: "Exhibit F", name: "Phone keypad", type: "choice",
+        report: "The Boss's mail address is never spoken aloud. But dial it, and the key tones play a tune every child in Japan knows.",
+        ask: "Which tune?",
+        options: ["Akatonbo", "Nanatsu no Ko", "Sakura Sakura", "Furusato"], answer: 1,
+        wrong: {},
+        hints: ["The tune is about a bird.", "A crow, calling for her seven children."],
+        finding: "Nanatsu no Ko, the song about a crow and her seven children. Conan worked it out from the key tones alone."
+      }
+    ];
+
+    const CAPSULE = {
+      id: "capsule", tag: "Sealed evidence", name: "The capsule", type: "capsule",
+      report: "One red and white capsule, lot APTX 4869. Whoever named this poison hid a detective inside the number.",
+      ask1: "Read 4, 8, 6, 9 aloud the Japanese way. Whose name do you hear?",
+      accept: ["sherlock", "sherlockholmes", "holmes", "shaarokku", "sharokku", "shiyaroku"],
+      hints1: ["Japanese numbers have short readings. 4 can be shi. 8 can be ya.", "shi, ya, ro, ku. Say it quickly.", "He lived at 221B Baker Street."],
+      ask2: "Sherlock. One of these four digits is yours: take the one that sounds like “ro”.",
+      wrong2: { 4: "That one says shi.", 8: "That one says ya.", 9: "That one says ku." },
+      hints2: ["shi is 4, ya is 8, ku is 9. One reading is left."],
+      finding: "4869: shi, ya, ro, ku. Sherlock. The digit that says “ro” is 6."
+    };
+
+    /* ================================================================
+       Board state + rendering
+       ================================================================ */
+    const cork = document.getElementById("cork");
+    const done = new Set(CaseFile.get("a_done") || []);
+    const allSix = () => EXHIBITS.every(x => done.has(x.id));
+
+    function exhibitHTML(x, extraClass, viewBox) {
+      const solved = done.has(x.id);
+      return `
+        <button type="button" class="exhibit ${extraClass || ""}" data-id="${x.id}">
+          <span class="pin" data-pin="${x.id}"></span>
+          <svg class="exhibit__art" viewBox="${viewBox || "0 0 160 84"}" aria-hidden="true">${ART[x.id]}</svg>
+          <span class="exhibit__tag">${x.tag}</span>
+          <span class="exhibit__name">${x.name}</span>
+          ${x.id === "capsule" && !solved ? `<span class="exhibit__lock">${allSix() ? "The seal is ready to break. Open it." : "Sealed until the other six are examined."}</span>` : ""}
+          ${solved ? `<span class="stamp exhibit__state">Examined</span>` : ""}
+        </button>`;
+    }
+
+    function renderBoard(newlySolved) {
+      cork.innerHTML = `<svg class="strings" aria-hidden="true"></svg>` +
+        EXHIBITS.slice(0, 5).map(x => exhibitHTML(x)).join("") +
+        exhibitHTML(CAPSULE, "exhibit--bag", "0 0 200 84") +
+        exhibitHTML(EXHIBITS[5]);
+      const n = EXHIBITS.filter(x => done.has(x.id)).length;
+      document.getElementById("boardCount").textContent = `${n} of 6 examined`;
+      requestAnimationFrame(() => drawStrings(newlySolved));
+    }
+
+    /* Red string from every examined exhibit to the sealed bag. */
+    function drawStrings(newId) {
+      const svg = cork.querySelector(".strings");
+      if (!svg) return;
+      const box = cork.getBoundingClientRect();
+      const centre = id => {
+        const pin = cork.querySelector(`[data-pin="${id}"]`);
+        const r = pin.getBoundingClientRect();
+        return [r.left + r.width / 2 - box.left - cork.clientLeft, r.top + r.height / 2 - box.top - cork.clientTop];
+      };
+      const [bx, by] = centre("capsule");
+      svg.innerHTML = EXHIBITS.filter(x => done.has(x.id)).map(x => {
+        const [x1, y1] = centre(x.id);
+        const len = Math.hypot(bx - x1, by - y1).toFixed(0);
+        return `<line x1="${x1}" y1="${y1}" x2="${bx}" y2="${by}" style="--len:${len}"${x.id === newId ? ' class="is-new"' : ""}/>`;
+      }).join("");
+    }
+    window.addEventListener("resize", () => drawStrings());
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => drawStrings());
+
+    cork.addEventListener("click", e => {
+      const card = e.target.closest(".exhibit");
+      if (!card) return;
+      const id = card.dataset.id;
+      if (id === "capsule" && !allSix() && !done.has("capsule")) {
+        card.classList.remove("nudge"); void card.offsetWidth; card.classList.add("nudge");
+        CaseFile.toast("The bag stays sealed until the other six exhibits are examined.");
+        return;
+      }
+      openExam(id);
+    });
+
+    /* ================================================================
+       Examination dialog
+       ================================================================ */
+    const exam = document.getElementById("exam");
+    const el = id => document.getElementById(id);
+    let current = null;
+
+    function setFeedback(text) { el("examFeedback").textContent = text || ""; }
+
+    function openExam(id) {
+      current = id === "capsule" ? CAPSULE : EXHIBITS.find(x => x.id === id);
+      el("examTag").textContent = current.tag;
+      el("examName").textContent = current.name;
+      el("examReport").textContent = current.report;
+      setFeedback("");
+      el("examFinding").hidden = true;
+      el("examDone").hidden = true;
+      el("examHints").innerHTML = ""; el("examHints").className = "";
+      el("examBody").innerHTML = "";
+      el("examAsk").textContent = current.ask || "";
+
+      if (done.has(current.id)) showFinding(false);
+      else BUILD[current.type](current);
+
+      if (!exam.open) exam.showModal();
+    }
+
+    function showFinding(fresh) {
+      el("examBody").innerHTML = "";
+      el("examAsk").textContent = "";
+      el("examHints").innerHTML = ""; el("examHints").className = "";
+      setFeedback("");
+      const box = el("examFinding");
+      box.innerHTML = `<span class="stamp${fresh ? " stamp--thud" : ""}">Examined</span><p>${current.finding}</p>`;
+      box.hidden = false;
+      el("examDone").hidden = false;
+      el("examDone").textContent = current.id === "capsule" ? "Take the digit" : (allSix() ? "Back to the board. The bag is ready" : "Back to the board");
+    }
+
+    function solve() {
+      done.add(current.id);
+      CaseFile.set("a_done", [...done]);
+      if (current.id === "capsule") CaseFile.set("a", 6);
+      showFinding(true);
+      renderBoard(current.id);
+      if (current.id === "capsule") renderVerdict();
+    }
+
+    const BUILD = {
+      choice(x) {
+        const wrap = document.createElement("div");
+        wrap.className = "opts";
+        x.options.forEach((label, i) => {
+          const b = document.createElement("button");
+          b.type = "button"; b.className = "opt"; b.textContent = label;
+          b.addEventListener("click", () => {
+            if (i === x.answer) { solve(); return; }
+            b.classList.add("is-wrong"); b.disabled = true;
+            setFeedback((x.wrong && x.wrong[i]) || "Not that one. Look again.");
+          });
+          wrap.appendChild(b);
+        });
+        el("examBody").appendChild(wrap);
+        CaseFile.hints(el("examHints"), x.hints);
+      },
+
+      pick(x) {
+        const shelf = document.createElement("div");
+        shelf.className = "spines";
+        const chosen = new Set();
+        const go = document.createElement("button");
+        go.type = "button"; go.className = "btn"; go.textContent = "Pull these two"; go.disabled = true;
+        x.options.forEach((o, i) => {
+          const b = document.createElement("button");
+          b.type = "button"; b.className = "spine"; b.textContent = o.label;
+          b.style.setProperty("--c", o.c); b.style.setProperty("--h", o.h + "px");
+          b.setAttribute("aria-pressed", "false");
+          b.addEventListener("click", () => {
+            if (chosen.has(i)) chosen.delete(i);
+            else if (chosen.size < 2) chosen.add(i);
+            else { setFeedback("Only two spines. Put one back first."); return; }
+            b.classList.toggle("is-on", chosen.has(i));
+            b.setAttribute("aria-pressed", String(chosen.has(i)));
+            go.disabled = chosen.size !== 2;
+            setFeedback("");
+          });
+          shelf.appendChild(b);
+        });
+        go.addEventListener("click", () => {
+          const ok = x.answer.every(i => chosen.has(i));
+          if (ok) { solve(); return; }
+          const half = x.answer.some(i => chosen.has(i));
+          setFeedback(half ? "One of those is right. The other name is not his." : "Neither of those. He needed a first name and a family name.");
+        });
+        el("examBody").append(shelf, go);
+        CaseFile.hints(el("examHints"), x.hints);
+      },
+
+      text(x) {
+        const form = document.createElement("form");
+        form.className = "typed";
+        form.innerHTML = `<input type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Your answer" placeholder="${x.placeholder || ""}"><button class="btn" type="submit">Check</button>`;
+        form.addEventListener("submit", e => {
+          e.preventDefault();
+          const value = CaseFile.norm(form.querySelector("input").value);
+          if (!value) return;
+          if (x.accept.includes(value)) solve();
+          else setFeedback("That is not what he read. Look at the card again.");
+        });
+        el("examBody").appendChild(form);
+        CaseFile.hints(el("examHints"), x.hints);
+      },
+
+      match(x) {
+        const wrap = document.createElement("div");
+        wrap.className = "match";
+        const left = document.createElement("div"); left.className = "match__col";
+        const right = document.createElement("div"); right.className = "match__col";
+        left.innerHTML = "<small>On the tab</small>"; right.innerHTML = "<small>At the table</small>";
+        let active = null, matched = 0;
+        x.pairs.forEach((pair, i) => {
+          const b = document.createElement("button");
+          b.type = "button"; b.className = "opt"; b.textContent = pair[0];
+          b.addEventListener("click", () => {
+            left.querySelectorAll(".is-on").forEach(n => n.classList.remove("is-on"));
+            active = i; b.classList.add("is-on");
+            setFeedback(`${pair[0]}. Now tap who answered to it.`);
+          });
+          left.appendChild(b);
+        });
+        x.rightOrder.forEach(i => {
+          const b = document.createElement("button");
+          b.type = "button"; b.className = "opt"; b.textContent = x.pairs[i][1];
+          b.addEventListener("click", () => {
+            if (active === null) { setFeedback("Pick a glass from the tab first."); return; }
+            if (active === i) {
+              const drink = left.children[i + 1];
+              drink.classList.remove("is-on"); drink.classList.add("is-right"); drink.disabled = true;
+              b.classList.add("is-right"); b.disabled = true;
+              b.textContent = `${x.pairs[i][1]} — ${x.pairs[i][0]}`;
+              active = null; matched += 1;
+              setFeedback("");
+              if (matched === x.pairs.length) solve();
+            } else {
+              setFeedback(`${x.pairs[active][0]} was never ${x.pairs[i][1]}'s drink.`);
+            }
+          });
+          right.appendChild(b);
+        });
+        wrap.append(left, right);
+        el("examBody").appendChild(wrap);
+        CaseFile.hints(el("examHints"), x.hints);
+      },
+
+      capsule(x) {
+        el("examAsk").textContent = x.ask1;
+        const form = document.createElement("form");
+        form.className = "typed";
+        form.innerHTML = `<input type="text" autocomplete="off" spellcheck="false" aria-label="The name hidden in the number" placeholder="a name"><button class="btn" type="submit">Check</button>`;
+        form.addEventListener("submit", e => {
+          e.preventDefault();
+          const value = CaseFile.norm(form.querySelector("input").value);
+          if (!value) return;
+          if (x.accept.includes(value)) stepTwo();
+          else setFeedback("Not him. Say the four digits out loud, slowly.");
+        });
+        el("examBody").appendChild(form);
+        CaseFile.hints(el("examHints"), x.hints1);
+
+        function stepTwo() {
+          setFeedback("");
+          el("examAsk").textContent = x.ask2;
+          const row = document.createElement("div");
+          row.className = "capsule-digits";
+          [4, 8, 6, 9].forEach(d => {
+            const b = document.createElement("button");
+            b.type = "button"; b.className = "opt"; b.textContent = d;
+            b.setAttribute("aria-label", `Digit ${d}`);
+            b.addEventListener("click", () => {
+              if (d === 6) { solve(); return; }
+              b.classList.add("is-wrong"); b.disabled = true;
+              setFeedback(x.wrong2[d]);
+            });
+            row.appendChild(b);
+          });
+          el("examBody").innerHTML = "";
+          el("examBody").appendChild(row);
+          CaseFile.hints(el("examHints"), x.hints2);
+        }
+      }
+    };
+
+    function closeExam() {
+      const wasCapsule = current && current.id === "capsule" && done.has("capsule");
+      exam.close();
+      if (wasCapsule) document.getElementById("verdict").scrollIntoView({ behavior: "smooth", block: "center" });
+    }
+    el("examClose").addEventListener("click", closeExam);
+    el("examDone").addEventListener("click", closeExam);
+    exam.addEventListener("click", e => { if (e.target === exam) closeExam(); });
+
+    /* ================================================================
+       The first digit
+       ================================================================ */
+    function renderVerdict() {
+      const v = document.getElementById("verdict");
+      v.innerHTML = CaseFile.fragmentHTML({
+        digit: 6,
+        label: "First digit of the code",
+        line: "write it down, detective",
+        href: "indexm.html",
+        cta: "Open the next exhibit: the mixtape"
+      });
+      v.hidden = false;
+    }
+
+    document.getElementById("resetCase").addEventListener("click", () => {
+      CaseFile.reset();
+      done.clear();
+      document.getElementById("verdict").hidden = true;
+      renderBoard();
+      CaseFile.toast("The case is back to the first page.");
+    });
+
+    renderBoard();
+    if (CaseFile.get("a") != null) renderVerdict();
+  </script>
+</body>
+</html>

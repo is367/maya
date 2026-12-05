@@ -1,0 +1,1179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Maya's Wrapped — Case #02: The Music Mystery</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Courier+Prime:ital,wght@0,400;0,700;1,400&family=IM+Fell+English:ital@0;1&family=Reenie+Beanie&family=Special+Elite&display=swap" rel="stylesheet">
+
+  <style>
+    /* ================================================================
+       CASE Nº 613 — shared look (same block in all four pages)
+       Night desk, manila folder, ledger paper, stamp red, pencil.
+       ================================================================ */
+    :root {
+      --night: #0e1620;
+      --blotter: #172330;
+      --manila: #d2ae6d;
+      --manila-d: #b48e4a;
+      --manila-l: #e3c995;
+      --paper: #e6e3d3;
+      --paper-d: #d3d0bc;
+      --ink: #1c2b4a;
+      --ink-soft: #4d5873;
+      --red: #b02a20;
+      --pencil: #5f5a52;
+      --lamp: #edbe62;
+      --cork: #8c6239;
+
+      --f-type: "Special Elite", "Courier Prime", "Courier New", monospace;
+      --f-body: "Courier Prime", "Courier New", monospace;
+      --f-book: "IM Fell English", Georgia, "Times New Roman", serif;
+      --f-hand: "Reenie Beanie", "Bradley Hand", "Segoe Print", cursive;
+
+      --grain-dark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .5 0 0 0 -.18'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+      --grain-light: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 .4 0 0 0 -.17'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; overflow-x: hidden; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background:
+        radial-gradient(ellipse 70% 45% at 50% -8%, rgba(237, 190, 98, .13), transparent 70%),
+        var(--night);
+      color: var(--paper);
+      font-family: var(--f-body);
+      font-size: 16px;
+      line-height: 1.55;
+      overflow-x: hidden;
+    }
+    body::before {
+      content: "";
+      position: fixed; inset: 0;
+      background-image: var(--grain-light);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    h1, h2, h3, p { margin: 0; }
+    button, input { font: inherit; color: inherit; }
+    button { cursor: pointer; }
+    a { color: inherit; }
+    :focus-visible { outline: 2px solid var(--lamp); outline-offset: 3px; }
+
+    .paper { background-color: var(--paper); background-image: var(--grain-dark); color: var(--ink); }
+    .hand { font-family: var(--f-hand); font-size: 1.5em; line-height: 1.1; color: var(--pencil); }
+
+    /* ---- Chapter tabs (the edge of the folder) ---- */
+    .rail {
+      position: relative; z-index: 5;
+      display: flex; align-items: flex-end; gap: 4px;
+      max-width: 1080px; margin: 0 auto; padding: 14px 18px 0;
+    }
+    .rail__tab {
+      display: flex; align-items: center; gap: 8px;
+      padding: 9px 14px 6px;
+      background: var(--manila-d); color: var(--ink);
+      font-family: var(--f-type); font-size: 14px; line-height: 1; white-space: nowrap;
+      text-decoration: none;
+      border-radius: 7px 7px 0 0;
+      opacity: .72;
+    }
+    .rail__tab:hover { opacity: 1; }
+    .rail__tab b { font-weight: 400; }
+    .rail__tab span { display: none; }
+    .rail__tab.is-current { background: var(--manila); opacity: 1; padding-top: 13px; }
+    .rail__tab.is-current span { display: inline; }
+    .rail__tab.is-solved::after {
+      content: ""; width: 6px; height: 11px; margin: -4px 2px 0 2px;
+      border: solid var(--red); border-width: 0 2.5px 2.5px 0;
+      transform: rotate(40deg);
+    }
+    .rail__file { margin-left: auto; padding-bottom: 7px; font-family: var(--f-type); font-size: 13px; color: var(--manila); opacity: .8; white-space: nowrap; }
+    @media (min-width: 680px) { .rail__tab span { display: inline; } }
+
+    /* ---- Buttons: typed labels, not pills ---- */
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+      padding: 13px 22px 11px;
+      background: var(--ink); color: var(--paper);
+      border: 0; border-radius: 3px;
+      font-family: var(--f-type); font-size: 16px; line-height: 1.2; text-decoration: none;
+      box-shadow: 3px 3px 0 rgba(0, 0, 0, .32);
+      transition: transform .12s ease, box-shadow .12s ease;
+    }
+    .btn:hover { transform: translate(-1px, -1px); box-shadow: 4px 4px 0 rgba(0, 0, 0, .32); }
+    .btn:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 rgba(0, 0, 0, .32); }
+    .btn:disabled { opacity: .45; cursor: not-allowed; transform: none; box-shadow: 3px 3px 0 rgba(0, 0, 0, .2); }
+    .btn--red { background: var(--red); color: #fbf3e4; }
+    .btn--line { background: transparent; color: inherit; box-shadow: none; border: 1.5px solid currentColor; }
+    .btn--line:hover, .btn--line:active { box-shadow: none; }
+
+    /* ---- Rubber stamp ---- */
+    .stamp {
+      display: inline-block;
+      padding: 5px 12px 2px;
+      border: 2.5px solid var(--red); border-radius: 4px;
+      color: var(--red);
+      font-family: var(--f-type); font-size: 15px; letter-spacing: .14em; text-transform: uppercase; line-height: 1.2;
+      transform: rotate(-6deg);
+      opacity: .82;
+      mix-blend-mode: multiply;
+    }
+    @keyframes stampDown {
+      0% { transform: rotate(-6deg) scale(2.2); opacity: 0; }
+      60% { transform: rotate(-6deg) scale(.94); opacity: .9; }
+      100% { transform: rotate(-6deg) scale(1); opacity: .82; }
+    }
+    .stamp--thud { animation: stampDown .38s cubic-bezier(.3, 1.3, .5, 1) both; }
+
+    /* ---- Paper sheet dialogs ---- */
+    dialog.sheet {
+      width: min(560px, calc(100vw - 28px));
+      max-height: calc(100vh - 36px);
+      padding: 26px 22px 22px;
+      border: 0; border-radius: 2px;
+      background-color: var(--paper); background-image: var(--grain-dark); color: var(--ink);
+      box-shadow: 0 30px 80px rgba(0, 0, 0, .6);
+      overflow-y: auto;
+    }
+    dialog.sheet::backdrop { background: rgba(7, 11, 17, .78); }
+    .sheet__close {
+      position: absolute; top: 8px; right: 10px;
+      width: 36px; height: 36px;
+      background: none; border: 0;
+      font-family: var(--f-type); font-size: 22px; color: var(--ink-soft);
+    }
+    .sheet__tag { font-family: var(--f-type); font-size: 13px; color: var(--red); }
+    .sheet h3 { font-family: var(--f-type); font-weight: 400; font-size: 24px; line-height: 1.2; margin: 2px 0 12px; }
+
+    /* ---- Field-notebook hints ---- */
+    .hints { margin-top: 18px; padding-top: 14px; border-top: 1px dashed rgba(28, 43, 74, .35); }
+    .hints__ask { background: none; border: 0; padding: 4px 0; font-family: var(--f-body); font-size: 14px; color: var(--ink-soft); text-decoration: underline; text-underline-offset: 3px; }
+    .hints__ask:disabled { text-decoration: none; opacity: .6; cursor: default; }
+    .hints__list { margin: 6px 0 0; padding: 0 0 0 4px; list-style: none; }
+    .hints__list li { font-family: var(--f-hand); font-size: 25px; line-height: 1.12; color: var(--pencil); margin-top: 8px; }
+    .on-dark .hints { border-top-color: rgba(230, 227, 211, .25); }
+    .on-dark .hints__ask { color: var(--paper-d); }
+    .on-dark .hints__list li { color: var(--manila-l); }
+
+    /* ---- Evidence tag that carries a digit of the code ---- */
+    .fragment {
+      position: relative;
+      display: grid; grid-template-columns: auto 1fr; gap: 6px 20px; align-items: center;
+      max-width: 520px; margin: 0 auto;
+      padding: 22px 24px 20px 46px;
+      background-color: var(--manila); background-image: var(--grain-dark); color: var(--ink);
+      clip-path: polygon(26px 0, 100% 0, 100% 100%, 26px 100%, 0 50%);
+      filter: drop-shadow(0 14px 22px rgba(0, 0, 0, .45));
+    }
+    .fragment::before {
+      content: ""; position: absolute; left: 20px; top: 50%;
+      width: 12px; height: 12px; margin-top: -6px; border-radius: 50%;
+      background: var(--night); box-shadow: 0 0 0 3px var(--manila-d);
+    }
+    .fragment__digit {
+      grid-row: span 2;
+      font-family: var(--f-type); font-size: 76px; line-height: .9;
+      padding: 8px 14px 0; border: 2.5px solid var(--ink); border-radius: 3px;
+    }
+    .fragment__label { font-family: var(--f-type); font-size: 18px; line-height: 1.25; align-self: end; }
+    .fragment__line { font-family: var(--f-hand); font-size: 25px; line-height: 1.1; color: var(--ink-soft); align-self: start; }
+    .fragment-wrap { text-align: center; }
+    .fragment-wrap .btn { margin-top: 26px; }
+
+    /* ---- Small typed toast ---- */
+    .toast {
+      position: fixed; left: 50%; top: 14px; z-index: 3000;
+      transform: translate(-50%, -20px);
+      width: max-content;
+      max-width: calc(100vw - 32px);
+      padding: 10px 16px 8px;
+      background: var(--paper); color: var(--ink);
+      font-family: var(--f-body); font-size: 14px;
+      border-left: 5px solid var(--red);
+      box-shadow: 0 12px 30px rgba(0, 0, 0, .5);
+      opacity: 0; pointer-events: none;
+      transition: opacity .25s ease, transform .25s ease;
+    }
+    .toast.is-on { opacity: 1; transform: translate(-50%, 0); }
+
+    @keyframes nudge { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
+    .nudge { animation: nudge .3s ease; }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+      html { scroll-behavior: auto; }
+    }
+
+    /* ================================================================
+       CHAPTER II — a mixtape logged as evidence
+       ================================================================ */
+    .step { position: relative; z-index: 1; max-width: 1180px; margin: 0 auto; padding: 26px 18px 60px; overflow-x: clip; }
+    .intro > div { min-width: 0; }
+    @keyframes stepIn { from { opacity: 0; } to { opacity: 1; } }
+    .step:not([hidden]) { animation: stepIn .45s ease both; }
+
+    /* ---- Step 1: the tape and its liner notes ---- */
+    .intro { display: grid; gap: 34px; align-items: center; }
+    @media (min-width: 920px) { .intro { grid-template-columns: 1.05fr .95fr; gap: 56px; padding-top: 44px; } }
+
+    .cassette { display: block; width: min(94%, 430px); margin-left: 2%; filter: drop-shadow(0 26px 34px rgba(0, 0, 0, .55)); transform: rotate(-2.5deg); }
+    .cassette text.title { font-family: "Reenie Beanie", "Bradley Hand", cursive; font-size: 44px; fill: #1c2b4a; }
+    .cassette text.small { font-family: "Special Elite", "Courier New", monospace; font-size: 11px; fill: #4d5873; }
+
+    .intro__stage { margin-top: 30px; font-family: var(--f-type); font-size: 14px; color: var(--lamp); }
+    .intro h1 { margin-top: 8px; font-family: var(--f-type); font-weight: 400; font-size: clamp(38px, 7vw, 68px); line-height: 1.04; letter-spacing: -.015em; color: var(--paper); }
+    .intro__lede { margin-top: 18px; max-width: 34em; color: var(--paper-d); }
+    .intro__lede b { color: #fff; font-weight: 700; }
+    .intro .btn { margin-top: 26px; }
+
+    .liner {
+      position: relative;
+      max-width: 420px; margin: 0 auto; width: 96%;
+      padding: 22px 20px 16px 30px;
+      box-shadow: 4px 16px 34px rgba(0, 0, 0, .5);
+      transform: rotate(1.2deg);
+      background-image: var(--grain-dark), repeating-linear-gradient(to bottom, transparent 0 27px, rgba(28, 43, 74, .12) 27px 28px);
+    }
+    .liner::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 12px; background: var(--spine, var(--red)); }
+    .liner__side { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; font-family: var(--f-type); font-size: 13px; color: var(--ink-soft); }
+    .liner__badge { margin-top: 2px; font-family: var(--f-hand); font-size: 34px; line-height: 1; color: var(--ink); text-transform: lowercase; }
+    .liner__cols { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 14px; }
+    .liner__cols h3, .liner__genre h3 { font-family: var(--f-type); font-weight: 400; font-size: 12px; color: var(--red); margin: 0 0 2px; }
+    .liner__cols ul { margin: 0; padding: 0; list-style: none; font-size: 13.5px; line-height: 28px; }
+    .liner__cols li { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .liner__genre { margin-top: 12px; }
+    .liner__genre p { font-family: var(--f-type); font-size: 26px; line-height: 1.1; }
+    .liner__foot { display: flex; justify-content: space-between; margin-top: 12px; font-size: 12px; color: var(--ink-soft); }
+    .liner__nav { display: flex; align-items: center; justify-content: space-between; gap: 12px; max-width: 420px; margin: 18px auto 0; }
+    .liner__dots { display: flex; gap: 7px; }
+    .liner__dots button { width: 22px; height: 8px; padding: 0; border: 0; background: rgba(230, 227, 211, .28); }
+    .liner__dots button.is-on { background: var(--lamp); }
+    .liner__arrows { display: flex; align-items: center; gap: 10px; font-family: var(--f-type); font-size: 13px; color: var(--paper-d); }
+    .arrow { width: 38px; height: 38px; display: grid; place-items: center; background: transparent; border: 1.5px solid rgba(230, 227, 211, .45); border-radius: 2px; color: var(--paper); font-family: var(--f-type); font-size: 18px; line-height: 1; padding-top: 3px; }
+    .arrow:hover { background: rgba(230, 227, 211, .12); }
+
+    /* ---- Step 3: putting it together ---- */
+    .loading { max-width: 640px; padding-top: 12vh; }
+    .loading__eyebrow { font-family: var(--f-type); font-size: 14px; color: var(--lamp); }
+    .loading h1 { margin-top: 8px; font-family: var(--f-type); font-weight: 400; font-size: clamp(34px, 7vw, 58px); line-height: 1.05; }
+    .loading > p { margin-top: 10px; color: var(--paper-d); }
+    .checklist { margin-top: 30px; border-top: 1px dashed rgba(230, 227, 211, .3); }
+    .checklist div { display: flex; align-items: center; gap: 14px; padding: 13px 0 11px; border-bottom: 1px dashed rgba(230, 227, 211, .3); color: rgba(230, 227, 211, .35); }
+    .checklist div.is-done { color: var(--paper-d); }
+    .checklist div.is-now { color: #fff; }
+    .checklist i { width: 16px; font-style: normal; font-family: var(--f-type); color: var(--red); text-align: center; }
+    .checklist div.is-now i { color: var(--lamp); }
+
+    /* ---- Step 4: the crate, the statements, the label ---- */
+    .listen { padding-bottom: 200px; }
+    .listen__head { display: flex; flex-wrap: wrap; gap: 14px 24px; align-items: flex-end; justify-content: space-between; }
+    .listen__eyebrow { font-family: var(--f-type); font-size: 14px; color: var(--lamp); }
+    .listen h1 { margin-top: 6px; font-family: var(--f-type); font-weight: 400; font-size: clamp(34px, 6vw, 56px); line-height: 1.02; }
+    .listen__head p { margin-top: 8px; color: var(--paper-d); }
+    .listen__tools { display: flex; align-items: center; gap: 10px; }
+    .notes-btn { padding: 10px 14px 8px; background: transparent; border: 1.5px solid var(--manila); border-radius: 2px; color: var(--manila-l); font-family: var(--f-type); font-size: 14px; }
+    .notes-btn:hover { background: rgba(210, 174, 109, .14); }
+
+    .tape-label {
+      margin-top: 22px; padding: 12px 14px 10px;
+      border-top: 10px solid var(--red);
+      display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px;
+    }
+    .tape-label__name { font-family: var(--f-type); font-size: 13px; color: var(--ink-soft); }
+    .tape-label__slots { display: flex; gap: 5px; }
+    .tape-label__slots .gap { width: 12px; }
+    .slot { width: clamp(23px, 6.6vw, 38px); text-align: center; border-bottom: 2px solid var(--ink); }
+    .slot b { display: block; height: 36px; font-family: var(--f-hand); font-weight: 400; font-size: 40px; line-height: 38px; color: var(--ink); }
+    .slot small { display: block; font-family: var(--f-type); font-size: 10px; color: var(--ink-soft); line-height: 1.3; padding-top: 2px; }
+    @keyframes inkIn { from { opacity: 0; transform: scale(1.6) rotate(-8deg); } to { opacity: 1; transform: none; } }
+    .slot.is-new b { animation: inkIn .4s ease-out both; }
+
+    .listen__grid { display: grid; gap: 22px; margin-top: 22px; }
+    @media (min-width: 980px) { .listen__grid { grid-template-columns: 370px minmax(0, 1fr); gap: 34px; align-items: start; } }
+
+    .statement { position: relative; padding: 16px 18px 14px; box-shadow: 3px 12px 26px rgba(0, 0, 0, .45); transform: rotate(-.5deg); }
+    .statement__top { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; font-family: var(--f-type); font-size: 13px; color: var(--red); }
+    .statement__top .hand { font-size: 26px; color: var(--ink-soft); transform: rotate(-3deg); }
+    .statement__text { margin-top: 8px; font-family: var(--f-book); font-size: clamp(19px, 2.4vw, 21px); line-height: 1.32; }
+    .statement__text .cipher { display: block; margin-top: 8px; font-family: var(--f-type); font-size: 17px; letter-spacing: .06em; word-spacing: .2em; line-height: 1.6; }
+    .statement__pick { margin-top: 12px; font-size: 14.5px; color: var(--ink-soft); }
+    .statement__pick b { color: var(--ink); }
+    .statement .btn { margin-top: 10px; }
+    .statement__feedback { margin-top: 10px; font-size: 14.5px; color: var(--red); }
+    .statement__feedback:empty { display: none; }
+    .statement .hints { margin-top: 14px; padding-top: 8px; }
+    .statement .typed { display: flex; gap: 10px; margin-top: 14px; }
+    .statement .typed input { width: 84px; padding: 9px 0 5px; text-align: center; background: rgba(255, 255, 255, .5); border: 0; border-bottom: 2px solid var(--ink); border-radius: 0; font-family: var(--f-type); font-size: 28px; }
+    .statement .typed .btn { margin-top: 0; }
+
+    /* Tall phones: keep the statement in view while she flips through the crate */
+    @media (max-width: 979px) and (min-height: 780px) { .statement { position: sticky; top: 8px; z-index: 6; } }
+    @media (max-width: 699px) {
+      .listen h1 { font-size: 32px; }
+      .tape-label { margin-top: 14px; padding: 8px 12px 8px; }
+      .slot b { height: 30px; font-size: 34px; line-height: 32px; }
+      .listen__grid { margin-top: 16px; gap: 14px; }
+    }
+
+    .crate-wrap { min-width: 0; }
+    .crate-bar { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-family: var(--f-type); font-size: 13px; color: var(--paper-d); }
+    .crate-bar div { display: flex; gap: 8px; }
+    .crate { display: flex; gap: 16px; overflow-x: auto; padding: 18px 6px 24px; scroll-snap-type: x proximity; scrollbar-color: var(--manila-d) transparent; }
+    .crate::-webkit-scrollbar { height: 6px; }
+    .crate::-webkit-scrollbar-thumb { background: var(--manila-d); }
+
+    .sleeve {
+      position: relative; flex: 0 0 auto; width: 168px;
+      display: block; padding: 12px 12px 14px; text-align: left;
+      border: 0; border-radius: 2px;
+      background: var(--bg, #171717); color: #f3efe2;
+      box-shadow: 0 0 0 1px rgba(255, 255, 255, .1), 4px 10px 20px rgba(0, 0, 0, .55);
+      scroll-snap-align: center;
+      transition: transform .2s ease, box-shadow .2s ease;
+    }
+    @media (min-width: 700px) { .sleeve { width: 224px; } }
+    .sleeve:hover { transform: translateY(-4px); }
+    .sleeve.is-selected { transform: translateY(-10px); box-shadow: 0 0 0 2.5px var(--lamp), 6px 18px 30px rgba(0, 0, 0, .7); }
+    .sleeve__rank { position: absolute; top: 0; left: 12px; z-index: 2; padding: 5px 7px 2px; background: var(--paper); color: var(--ink); font-family: var(--f-type); font-size: 12px; }
+    .sleeve__art {
+      position: relative; display: block; aspect-ratio: 1; overflow: hidden;
+      background: radial-gradient(circle, var(--accent, #d2ae6d) 0 17%, #0c0c0c 17.5% 19%, #1d1d1d 19.5% 34%, #111 34.5% 36%, #1d1d1d 36.5% 52%, #111 52.5% 54%, #1a1a1a 54.5% 68%, transparent 68.5%), rgba(0, 0, 0, .35);
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .14);
+    }
+    .sleeve__art img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+    .sleeve__letter {
+      position: absolute; right: -8px; top: -10px; z-index: 3;
+      width: 44px; height: 44px; border-radius: 50%;
+      display: grid; place-items: center;
+      background: var(--red); color: #fbf3e4;
+      font-family: var(--f-hand); font-size: 36px; line-height: 1; padding-top: 2px;
+      box-shadow: 0 4px 8px rgba(0, 0, 0, .5); transform: rotate(8deg);
+    }
+    .sleeve__eq { position: absolute; left: 8px; bottom: 8px; display: none; align-items: flex-end; gap: 3px; height: 18px; padding: 4px 5px; background: rgba(0, 0, 0, .7); }
+    .sleeve.is-playing .sleeve__eq { display: flex; }
+    @keyframes eqBounce { 0%, 100% { transform: scaleY(.35); } 50% { transform: scaleY(1); } }
+    .sleeve__eq i { width: 3px; height: 100%; background: var(--lamp); transform-origin: bottom; animation: eqBounce .85s ease-in-out infinite; }
+    .sleeve__eq i:nth-child(2) { animation-delay: .18s; } .sleeve__eq i:nth-child(3) { animation-delay: .36s; }
+    .sleeve__genre { display: block; margin-top: 12px; font-family: var(--f-type); font-size: 11.5px; letter-spacing: .06em; color: var(--accent, var(--lamp)); }
+    .sleeve__title { display: block; margin-top: 1px; font-family: var(--f-type); font-size: 19px; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .sleeve__artist { display: block; font-size: 14px; opacity: .85; }
+    .sleeve__vibe { display: block; margin-top: 8px; padding-top: 6px; border-top: 1px dashed rgba(255, 255, 255, .22); font-family: var(--f-hand); font-size: 21px; line-height: 1.05; opacity: .8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    /* ---- The deck: playback controls ---- */
+    .deck { position: fixed; left: 0; right: 0; bottom: 0; z-index: 40; background: #0a1017; border-top: 3px solid var(--manila-d); }
+    .deck__inner { max-width: 1180px; margin: 0 auto; padding: 9px 14px 10px; display: grid; grid-template-columns: 1fr auto; gap: 8px 14px; align-items: center; }
+    .deck__inner .player-panel { grid-column: 1 / -1; grid-row: 1; }
+    .deck__status { min-width: 0; grid-row: 2; grid-column: 2; }
+    .deck__status p { display: none; font-size: 14px; color: var(--paper-d); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .deck__status p b { color: #fff; font-weight: 700; }
+    .deck__status button { background: none; border: 0; padding: 6px 0; font-size: 13px; color: rgba(230, 227, 211, .6); text-decoration: underline; text-underline-offset: 3px; white-space: nowrap; }
+    .deck__go { grid-row: 2; grid-column: 1; }
+    @media (min-width: 900px) {
+      .deck__inner { grid-template-columns: minmax(0, 1fr) minmax(320px, 420px) auto; padding: 12px 18px; gap: 8px 22px; }
+      .deck__inner .player-panel { grid-column: 2; grid-row: 1; }
+      .deck__status { grid-column: 1; grid-row: 1; }
+      .deck__status p { display: block; }
+      .deck__go { grid-column: 3; grid-row: 1; }
+    }
+    .player-panel { min-width: 0; }
+    .player-row { display: flex; align-items: center; gap: 10px; }
+    #player-artwork { width: 42px; height: 42px; flex: 0 0 auto; overflow: hidden; display: grid; place-items: center; background: var(--blotter); color: var(--manila); font-size: 18px; box-shadow: 0 0 0 1px rgba(255, 255, 255, .15); }
+    #player-artwork img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .player-meta { flex: 1; min-width: 0; }
+    .player-meta p { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    #player-track-title { font-family: var(--f-type); font-size: 15px; color: #fff; }
+    #player-track-artist { font-size: 12.5px; color: var(--paper-d); }
+    .player-icon-btn, #player-play-pause { width: 38px; height: 38px; flex: 0 0 auto; display: grid; place-items: center; border: 1.5px solid rgba(230, 227, 211, .4); border-radius: 2px; background: transparent; color: var(--paper); font-size: 13px; }
+    #player-play-pause { width: 44px; background: var(--manila); border-color: var(--manila); color: var(--night); font-size: 15px; }
+    .player-icon-btn:hover { background: rgba(230, 227, 211, .12); }
+    .player-row--seek { margin-top: 7px; gap: 8px; }
+    .player-range { accent-color: var(--lamp); cursor: pointer; }
+    #player-seek { flex: 1; min-width: 0; height: 4px; }
+    #player-volume { width: 56px; }
+    .player-time { font-size: 11.5px; font-variant-numeric: tabular-nums; color: var(--paper-d); min-width: 30px; }
+    .deck__go { display: flex; gap: 10px; align-items: center; }
+    .deck__go .btn { padding: 10px 14px 8px; font-size: 14px; white-space: nowrap; flex: 1; }
+    #start-listening-btn { background: var(--manila); color: var(--night); }
+
+    /* ---- Notebook ---- */
+    .notebook__sub { font-size: 14px; color: var(--ink-soft); margin-bottom: 14px; }
+    .notebook h4 { margin: 18px 0 6px; font-family: var(--f-type); font-weight: 400; font-size: 14px; color: var(--red); }
+    .notebook ol.log { margin: 0; padding: 0; list-style: none; }
+    .notebook ol.log li { padding: 8px 0 7px; border-bottom: 1px dashed rgba(28, 43, 74, .3); font-size: 14.5px; color: var(--ink-soft); }
+    .notebook ol.log li b { color: var(--ink); }
+    .notebook__foot { display: flex; flex-wrap: wrap; gap: 10px; justify-content: space-between; margin-top: 22px; }
+  </style>
+</head>
+<body>
+
+  <nav class="rail" data-current="m" aria-label="Chapters of the case"></nav>
+
+  <!-- ===================================================================== -->
+  <!-- STEP 1: THE TAPE + LINER NOTES ("Your music. Your story.")            -->
+  <!-- ===================================================================== -->
+  <section id="step-1" class="step intro">
+    <div>
+      <svg class="cassette" viewBox="0 0 340 214" role="img" aria-label="A cassette labelled Maya's Wrapped">
+        <rect x="3" y="3" width="334" height="208" rx="12" fill="#242f3c" stroke="#090e14" stroke-width="2"/>
+        <rect x="22" y="20" width="296" height="126" rx="5" fill="#ece6d2"/>
+        <rect x="22" y="20" width="296" height="18" rx="5" fill="#b02a20"/>
+        <rect x="22" y="32" width="296" height="6" fill="#b02a20"/>
+        <text x="34" y="78" class="title">Maya's Wrapped</text>
+        <line x1="34" y1="88" x2="306" y2="88" stroke="#1c2b4a" stroke-width="1"/>
+        <rect x="88" y="98" width="164" height="40" rx="20" fill="#18212b"/>
+        <rect x="140" y="106" width="60" height="24" fill="#3a2a1c"/>
+        <g fill="#ece6d2"><circle cx="118" cy="118" r="14"/><circle cx="222" cy="118" r="14"/></g>
+        <g fill="#18212b"><circle cx="118" cy="118" r="6"/><circle cx="222" cy="118" r="6"/></g>
+        <text x="34" y="112" class="small">SIDE A</text>
+        <text x="262" y="112" class="small">10 TRK</text>
+        <path d="M66 211 82 160h176l16 51z" fill="#1a232d" stroke="#090e14" stroke-width="2"/>
+        <g fill="#090e14"><circle cx="110" cy="190" r="5"/><circle cx="230" cy="190" r="5"/><circle cx="150" cy="196" r="3.5"/><circle cx="190" cy="196" r="3.5"/></g>
+        <g fill="#5d6876"><circle cx="16" cy="16" r="3.5"/><circle cx="324" cy="16" r="3.5"/><circle cx="16" cy="198" r="3.5"/><circle cx="324" cy="198" r="3.5"/></g>
+      </svg>
+
+      <p class="intro__stage">STAGE 02 &mdash; THE MUSIC MYSTERY</p>
+      <h1>Your music.<br>Your story.</h1>
+      <p class="intro__lede">
+        From <b>Olivia Rodrigo</b>, <b>Conan Gray</b>, and <b>Laufey</b> to late-night drives, matcha, and <b>Noor</b> &mdash; open your deck, match ten witness statements to your 10 tracks, and read what the tape has been trying to say.
+      </p>
+      <button type="button" class="btn btn--red" onclick="continueFromFanDeck()">Open Deck</button>
+    </div>
+
+    <div>
+      <div id="hero-preview-card"></div>
+      <div class="liner__nav">
+        <div id="hero-dots" class="liner__dots"></div>
+        <div class="liner__arrows">
+          <span id="hero-counter">01 / 04</span>
+          <button type="button" class="arrow" onclick="prevHeroSlide()" aria-label="Previous side">&lsaquo;</button>
+          <button type="button" class="arrow" onclick="nextHeroSlide()" aria-label="Next side">&rsaquo;</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- STEP 3: LOADING CHECKLIST ("Putting it together.")                    -->
+  <!-- ===================================================================== -->
+  <section id="step-3" class="step loading" hidden>
+    <span class="loading__eyebrow">CREATING RECAP &amp; CASE EVIDENCE</span>
+    <h1>Putting it together.</h1>
+    <p>Your listening story and detective clues are coming together.</p>
+    <div id="loading-checklist" class="checklist"></div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- STEP 4: CHOOSE YOUR SONG & SOLVE THE MUSIC MYSTERY                    -->
+  <!-- ===================================================================== -->
+  <section id="step-4" class="step listen" hidden>
+    <div class="listen__head">
+      <div>
+        <span class="listen__eyebrow">RECAP &mdash; 10 TRACKS &amp; HIDDEN CLUES</span>
+        <h1>Choose your song.</h1>
+        <p>Listen to your favorite songs while thinking.</p>
+      </div>
+      <div class="listen__tools">
+        <button type="button" class="notes-btn" onclick="toggleDetectiveDrawer()">Detective Notes (<span id="found-clues-count">0</span>/10)</button>
+      </div>
+    </div>
+
+    <div class="tape-label paper" aria-label="The label on the tape">
+      <span class="tape-label__name">The label on the tape</span>
+      <div class="tape-label__slots" id="tapeLabel"></div>
+    </div>
+
+    <div class="listen__grid">
+      <div class="statement paper" id="statement"></div>
+
+      <div class="crate-wrap">
+        <div class="crate-bar">
+          <span id="song-index-indicator">10 TRACKS</span>
+          <div>
+            <button type="button" class="arrow" onclick="scrollSongCards(-1)" aria-label="Scroll left">&lsaquo;</button>
+            <button type="button" class="arrow" onclick="scrollSongCards(1)" aria-label="Scroll right">&rsaquo;</button>
+          </div>
+        </div>
+        <div id="song-cards-carousel" class="crate"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- THE DECK: playback controls (same audio wiring as before) -->
+  <div id="step-4-bottom-bar" class="deck" hidden>
+    <div class="deck__inner">
+      <div class="deck__status">
+        <p id="bottom-selection-label">Select a song card above to listen, or inspect clues</p>
+        <button type="button" onclick="goToStep(1)">&larr; Start over</button>
+      </div>
+
+      <div class="player-panel">
+        <div class="player-row">
+          <div id="player-artwork">&#9835;</div>
+          <div class="player-meta">
+            <p id="player-track-title">No track selected</p>
+            <p id="player-track-artist">Choose a song to start</p>
+          </div>
+          <button id="player-prev" class="player-icon-btn" onclick="playAdjacentTrack(-1)" title="Previous track" aria-label="Previous track">&#9198;</button>
+          <button id="player-play-pause" onclick="togglePlayback()" title="Play/Pause" aria-label="Play or pause">&#9654;</button>
+          <button id="player-next" class="player-icon-btn" onclick="playAdjacentTrack(1)" title="Next track" aria-label="Next track">&#9197;</button>
+        </div>
+        <div class="player-row player-row--seek">
+          <span id="player-current-time" class="player-time">0:00</span>
+          <input id="player-seek" class="player-range" type="range" min="0" max="100" value="0" step="0.1" aria-label="Seek through song" oninput="seekTrack(this.value)">
+          <span id="player-duration" class="player-time" style="text-align:right">0:00</span>
+          <input id="player-volume" class="player-range" type="range" min="0" max="1" value="0.85" step="0.01" aria-label="Volume" title="Volume" oninput="setPlayerVolume(this.value)">
+        </div>
+      </div>
+
+      <div class="deck__go">
+        <button id="start-listening-btn" class="btn" onclick="handleStartListening()" disabled><span>Start Listening</span></button>
+        <a href="indexl.html" class="btn btn--line">Chapter III</a>
+      </div>
+      <audio id="music-player-controls" preload="metadata"></audio>
+    </div>
+  </div>
+
+  <!-- DETECTIVE NOTEBOOK -->
+  <dialog id="detective-drawer" class="sheet notebook" aria-labelledby="notebookTitle">
+    <button type="button" class="sheet__close" onclick="toggleDetectiveDrawer()" aria-label="Back to songs">&times;</button>
+    <h3 id="notebookTitle">Detective Maya's Case Notebook</h3>
+    <p class="notebook__sub">Collected Evidence &amp; Progressive Hints</p>
+
+    <h4>Statements matched (<span id="drawer-clue-count">0</span>/10)</h4>
+    <ol class="log" id="collected-clues-list"></ol>
+
+    <h4>How this exhibit works</h4>
+    <div id="notebookHints"></div>
+
+    <div class="notebook__foot">
+      <button type="button" class="btn btn--line" onclick="toggleDetectiveDrawer()">Back to Songs</button>
+      <a href="indexl.html" class="btn">Chapter III</a>
+    </div>
+  </dialog>
+
+  <script>
+    /* ================================================================
+       CASE Nº 613 — shared notebook (same block in all four pages)
+       Remembers which digits Maya has found, draws the chapter tabs,
+       and provides hints + toasts. Storage is a convenience only:
+       every digit is also shown on screen when it is found.
+       ================================================================ */
+    const CaseFile = (() => {
+      const KEY = "maya-case-613";
+      let state = {};
+      try { state = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { state = {}; }
+      const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) { /* private mode: keep in memory */ } };
+
+      const CHAPTERS = [
+        { key: "a", numeral: "I", title: "The detective", href: "index.html" },
+        { key: "m", numeral: "II", title: "The mixtape", href: "indexm.html" },
+        { key: "l", numeral: "III", title: "The page", href: "indexl.html" },
+        { key: "v", numeral: "", title: "The vault", href: "indexa.html" }
+      ];
+
+      function renderRail() {
+        const nav = document.querySelector(".rail");
+        if (!nav) return;
+        const current = nav.dataset.current;
+        nav.innerHTML = CHAPTERS.map(c => {
+          const cls = ["rail__tab", c.key === current ? "is-current" : "", state[c.key] != null ? "is-solved" : ""].join(" ");
+          return `<a class="${cls}" href="${c.href}"${c.key === current ? ' aria-current="page"' : ""}>${c.numeral ? `<b>${c.numeral}</b>` : ""}<span>${c.title}</span></a>`;
+        }).join("") + `<span class="rail__file">Case Nº 613</span>`;
+      }
+
+      let toastTimer = null;
+      function toast(message) {
+        let el = document.querySelector(".toast");
+        if (!el) {
+          el = document.createElement("div");
+          el.className = "toast";
+          el.setAttribute("role", "status");
+          document.body.appendChild(el);
+        }
+        el.textContent = message;
+        el.classList.add("is-on");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.classList.remove("is-on"), 3200);
+      }
+
+      /* Progressive hints: one more pencilled line each time she asks. */
+      function hints(container, list) {
+        container.innerHTML = "";
+        if (!list || !list.length) return;
+        container.className = "hints";
+        const ask = document.createElement("button");
+        ask.type = "button";
+        ask.className = "hints__ask";
+        const shown = document.createElement("ol");
+        shown.className = "hints__list";
+        let next = 0;
+        const label = () => {
+          if (next === 0) return "Ask for a hint";
+          if (next >= list.length) return "That was the last hint";
+          return `Another hint (${next + 1} of ${list.length})`;
+        };
+        ask.textContent = label();
+        ask.addEventListener("click", () => {
+          if (next >= list.length) return;
+          const li = document.createElement("li");
+          li.textContent = list[next];
+          shown.appendChild(li);
+          next += 1;
+          ask.textContent = label();
+          if (next >= list.length) ask.disabled = true;
+        });
+        container.append(ask, shown);
+      }
+
+      /* The manila tag that hands over one digit of the code. */
+      function fragmentHTML({ digit, label, line, href, cta }) {
+        return `
+          <div class="fragment-wrap">
+            <div class="fragment">
+              <div class="fragment__digit">${digit}</div>
+              <div class="fragment__label">${label}</div>
+              <div class="fragment__line">${line}</div>
+            </div>
+            <div><a class="btn btn--red" href="${href}">${cta}</a></div>
+          </div>`;
+      }
+
+      const norm = s => String(s).toLowerCase().replace(/[^a-z0-9]/g, "");
+
+      document.addEventListener("DOMContentLoaded", renderRail);
+
+      return {
+        get: key => state[key],
+        set(key, value) { state[key] = value; save(); renderRail(); },
+        reset() { state = {}; save(); renderRail(); },
+        renderRail, toast, hints, fragmentHTML, norm
+      };
+    })();
+
+    // Application state
+    let currentStep = 1;
+    let selectedSongId = null;   // the sleeve Maya has picked
+    let playingSongId = null;    // the track loaded in the deck
+    let heroSlideIndex = 0;
+    let loadingInterval = null;
+    let heroAutoTimer = null;
+
+    // =========================================================================
+    // 1. DATA: MAYA'S 10 SONGS, LINER NOTES, LOADING STEPS (unchanged from the
+    //    original file — MP3 names and picture numbers must stay exactly as is)
+    // =========================================================================
+    const MAYA_SONGS = [
+      {
+        id: 1, rank: "01", title: "bad idea right?", artist: "Olivia Rodrigo",
+        file: 'Olivia Rodrigo - bad idea right_ (Official Video).mp3', genre: "ALT-POP", vibe: "GUTS • Electric Night",
+        cardBg: "#171717", cardGradient: "linear-gradient(160deg, #2A1215 0%, #1A0A0C 100%)", // Dark Crimson
+        geoPrimary: "#FF5436", geoSecondary: "#8B5CF6", artStyle: "guts_violet",
+      },
+      {
+        id: 2, rank: "02", title: "logical", artist: "Olivia Rodrigo",
+        file: 'Olivia Rodrigological.mp3', genre: "INDIE POP", vibe: "Midnight Indigo & Stars",
+        cardBg: "#1E1B4B", cardGradient: "linear-gradient(160deg, #1E1B4B 0%, #0F0D2A 100%)", // Dark Indigo
+        geoPrimary: "#818CF8", geoSecondary: "#E2E8F0", artStyle: "logical_indigo",
+      },
+      {
+        id: 3, rank: "03", title: "Promise", artist: "Laufey",
+        file: 'Laufey - Promise (Official Lyric Video With Chords).mp3', genre: "JAZZ POP", vibe: "Bewitched • Vintage Amber",
+        cardBg: "#29180E", cardGradient: "linear-gradient(160deg, #2A1A0A 0%, #1A0F05 100%)", // Dark Amber
+        geoPrimary: "#F59E0B", geoSecondary: "#FDE68A", artStyle: "promise_amber",
+      },
+      {
+        id: 4, rank: "04", title: "the cure", artist: "Olivia Rodrigo",
+        file: 'Olivia Rodrigo - the cure (Lyrics).mp3', genre: "POP BALLAD", vibe: "Blush Pink & Crimson Ribbon",
+        cardBg: "#2A121A", cardGradient: "linear-gradient(160deg, #2A121A 0%, #1A0A10 100%)", // Dark Rose
+        geoPrimary: "#F472B6", geoSecondary: "#EF4444", artStyle: "cure_blush",
+      },
+      {
+        id: 5, rank: "05", title: "enough for you", artist: "Olivia Rodrigo",
+        file: 'Olivia Rodrigo - enough for you (Lyric Video).mp3', genre: "BEDROOM POP", vibe: "SOUR • Lavender Stickers",
+        cardBg: "#231942", cardGradient: "linear-gradient(160deg, #231942 0%, #150F28 100%)", // Dark Lavender
+        geoPrimary: "#C084FC", geoSecondary: "#FACC15", artStyle: "enough_lavender",
+      },
+      {
+        id: 6, rank: "06", title: "cigarette smoke", artist: "Olivia Rodrigo",
+        file: 'Olivia Rodrigo - cigarette smoke (Lyric Video).mp3', genre: "DREAM POP", vibe: "Sky Clouds & Swing",
+        cardBg: "#0F293A", cardGradient: "linear-gradient(160deg, #0F293A 0%, #091A24 100%)", // Dark Ocean
+        geoPrimary: "#38BDF8", geoSecondary: "#BAE6FD", artStyle: "smoke_sky",
+      },
+      {
+        id: 7, rank: "07", title: "Moths", artist: "Conan Gray",
+        file: 'Conan Gray - Moths (Lyric Video).mp3', genre: "SYNTH-POP", vibe: "Ocean Wishbone & Starlight",
+        cardBg: "#062033", cardGradient: "linear-gradient(160deg, #062033 0%, #03121C 100%)", // Dark Teal
+        geoPrimary: "#38BDF8", geoSecondary: "#E0F2FE", artStyle: "moths_ocean",
+      },
+      {
+        id: 8, rank: "08", title: "Vodka Cranberry", artist: "Conan Gray",
+        file: 'Conan Gray - Vodka Cranberry (Official Lyric Video).mp3', genre: "INDIE POP", vibe: "Sailor Sky & Crimson Ribbon",
+        cardBg: "#1E3A5F", cardGradient: "linear-gradient(160deg, #1E3A5F 0%, #0F1E30 100%)", // Dark Navy
+        geoPrimary: "#60A5FA", geoSecondary: "#EF4444", artStyle: "vodka_sailor",
+      },
+      {
+        id: 9, rank: "09", title: "Memories", artist: "Conan Gray",
+        file: 'Conan Gray - Memories (Official Music Video).mp3', genre: "BEDROOM POP", vibe: "Warm Room & Spinning Vinyl",
+        cardBg: "#2A120A", cardGradient: "linear-gradient(160deg, #2A120A 0%, #1A0A05 100%)", // Dark Terracotta
+        geoPrimary: "#F59E0B", geoSecondary: "#EA580C", artStyle: "memories_terracotta",
+      },
+      {
+        id: 10, rank: "10", title: "vampire", artist: "Olivia Rodrigo",
+        file: 'Olivia Rodrigo - vampire (Official Video).mp3', genre: "POP BALLAD", vibe: "Crimson Spotlight & Midnight",
+        cardBg: "#140508", cardGradient: "linear-gradient(160deg, #140508 0%, #0A0204 100%)", // Nearly Black Crimson
+        geoPrimary: "#E11D48", geoSecondary: "#F472B6", artStyle: "vampire_crimson",
+      }
+    ];
+
+    const HERO_SLIDES = [
+      { badge: "MAYA'S TOP ROTATION", genre: "ALT-POP", bg: "#161616", accent: "#DC2626", secondary: "#FACC15", artStyle: "guts_violet", topSongs: ["1. bad idea right?", "2. vampire", "3. logical", "4. the cure", "5. enough for you"] },
+      { badge: "NIGHT & DRIVE VIBES", genre: "INDIE POP", bg: "#0D1F1A", accent: "#10B981", secondary: "#22D3EE", artStyle: "moths_ocean", topSongs: ["1. Moths", "2. Memories", "3. Vodka Cranberry", "4. cigarette smoke", "5. Promise"] },
+      { badge: "MATCHA & GOLDEN HOUR", genre: "JAZZ POP", bg: "#26170D", accent: "#F59E0B", secondary: "#FDE68A", artStyle: "promise_amber", topSongs: ["1. Promise", "2. enough for you", "3. logical", "4. Memories", "5. the cure"] },
+      { badge: "NOOR & MIDNIGHT", genre: "DREAM POP", bg: "#1F0A12", accent: "#E11D48", secondary: "#F472B6", artStyle: "vampire_crimson", topSongs: ["1. vampire", "2. bad idea right?", "3. Vodka Cranberry", "4. Moths", "5. cigarette smoke"] }
+    ];
+
+    const TOP_ARTISTS = ["1. Olivia Rodrigo", "2. Conan Gray", "3. Laufey", "4. Noor's Favorites", "5. KS's Pick for Maya"];
+
+    const LOADING_STEPS = [
+      "Fetching top artists",
+      "Fetching favorite tracks",
+      "Calculating top genres",
+      "EAYIT",
+      "Generating Wrapped artwork",
+      "Sealing detective clues inside the deck"
+    ];
+
+    // =========================================================================
+    // 2. THE PUZZLE: ten witness statements, one per song.
+    //    Each identified song writes its letter on the tape label, at its
+    //    track number. Tracks 1-10 spell: ONE PROMISE. The digit is 1.
+    // =========================================================================
+    const LABEL_LETTERS = "ONEPROMISE";
+
+    const STATEMENTS = [
+      { song: 7, text: "Small, grey-winged, awake at night. They know what the flame does and they go to it anyway.",
+        hints: ["Not a person. An insect, in the plural.", "Conan Gray sings it."] },
+      { song: 2, text: "One word, an adjective. It is a detective's whole method, and the opposite of how anyone behaves in a love song.",
+        hints: ["Holmes would call a good deduction this.", "Seven letters. Olivia Rodrigo, early on the tape."] },
+      { song: 10, text: "Sleeps through the day, avoids mirrors, takes what it needs and leaves you paler. No garlic was found at the scene.",
+        hints: ["A creature. Singular.", "Olivia Rodrigo. Look at the end of the tape."] },
+      { song: 5, text: "This witness would only answer in numbers:", cipher: "5·14·15·21·7·8 / 6·15·18 / 25·15·21",
+        hints: ["A is 1, B is 2, and so on.", "Three words. The last one is YOU."] },
+      { song: 1, text: "The title is a question. The witness answered it herself before anyone else could, and went anyway.",
+        hints: ["Three words and a question mark.", "It opens the tape."] },
+      { song: 9, text: "Written backwards in the margin, as if the witness did not want it read:", cipher: "SEIROMEM",
+        hints: ["Hold it up to a mirror.", "Conan Gray, and plural."] },
+      { song: 4, text: "Two words. What every patient is waiting for. It is also the name of an English band this singer adores.",
+        hints: ["The first word is “the”.", "Olivia Rodrigo, from her third album."] },
+      { song: 8, text: "A bar order. Half of it is already a codename in the Black Organization. The other half is only fruit.",
+        hints: ["The codename belongs to Gin's partner.", "Conan Gray."] },
+      { song: 3, text: "The witness's notes came back scrambled. She is the only voice on this tape you hear just once.", cipher: "S E M I P R O",
+        hints: ["Seven letters, one word. Easy to make, hard to keep.", "Laufey."] },
+      { song: 6, text: "What stays in a room after someone steps outside “for a minute”. It closes her third album, and it closes this list.",
+        hints: ["Two words. You can see it, but you cannot hold it.", "Olivia Rodrigo, track six."] }
+    ];
+
+    const identified = new Set(CaseFile.get("m_done") || []);
+    let misses = 0;
+    let newestLetter = null;
+
+    const songById = id => MAYA_SONGS.find(s => s.id === id);
+    const currentStatement = () => STATEMENTS.find(s => !identified.has(s.song));
+
+    function renderTapeLabel() {
+      const row = document.getElementById("tapeLabel");
+      row.innerHTML = MAYA_SONGS.map((song, i) => {
+        const found = identified.has(song.id);
+        return (i === 3 ? '<span class="gap"></span>' : "") +
+          `<span class="slot${song.id === newestLetter ? " is-new" : ""}"><b>${found ? LABEL_LETTERS[i] : ""}</b><small>${song.rank}</small></span>`;
+      }).join("");
+    }
+
+    function renderStatement() {
+      const panel = document.getElementById("statement");
+      const st = currentStatement();
+
+      if (CaseFile.get("m") != null) {           // exhibit closed
+        panel.style.transform = "none"; panel.style.background = "none"; panel.style.boxShadow = "none"; panel.style.padding = "0";
+        panel.innerHTML = CaseFile.fragmentHTML({
+          digit: 1, label: "Second digit of the code", line: "one promise. keep it with the first",
+          href: "indexl.html", cta: "Open the last exhibit: the page"
+        });
+        return;
+      }
+
+      if (!st) {                                  // label complete, ask for the digit
+        panel.innerHTML = `
+          <div class="statement__top"><span>All ten statements matched</span><span class="hand">ya leaziz</span></div>
+          <p class="statement__text">The label is complete. Three voices, ten songs, and the tape only ever asked for one thing. Read the label. Your second digit is written on it.</p>
+          <form class="typed" id="digitForm">
+            <input id="digitInput" type="text" inputmode="numeric" maxlength="1" autocomplete="off" aria-label="The second digit">
+            <button class="btn btn--red" type="submit">Check</button>
+          </form>
+          <p class="statement__feedback" id="stmtFeedback" aria-live="polite"></p>
+          <div id="stmtHints"></div>`;
+        document.getElementById("digitForm").addEventListener("submit", e => {
+          e.preventDefault();
+          const v = document.getElementById("digitInput").value.trim().toLowerCase();
+          if (v === "1" || v === "one") {
+            CaseFile.set("m", 1);
+            renderStatement();
+            document.getElementById("statement").scrollIntoView({ behavior: "smooth", block: "center" });
+          } else {
+            document.getElementById("stmtFeedback").textContent = "Not that. Read the label again: its first word is a number.";
+          }
+        });
+        CaseFile.hints(document.getElementById("stmtHints"), ["The label has two words. The first one counts.", "Only one voice on this tape appears once, and her song is the Promise."]);
+        return;
+      }
+
+      const n = STATEMENTS.indexOf(st) + 1;
+      const picked = selectedSongId ? songById(selectedSongId) : null;
+      panel.innerHTML = `
+        <div class="statement__top"><span>Witness statement ${n} of ${STATEMENTS.length}</span><span class="hand">ya leaziz</span></div>
+        <p class="statement__text">${st.text}${st.cipher ? `<span class="cipher">${st.cipher}</span>` : ""}</p>
+        <p class="statement__pick" id="stmtPick">${picked ? `Your pick: <b>${picked.title}</b> by ${picked.artist}` : "Pick a sleeve, listen if you like, then name it."}</p>
+        <button type="button" class="btn btn--red" id="stmtName"${picked ? "" : " disabled"}>This is the one</button>
+        <p class="statement__feedback" id="stmtFeedback" aria-live="polite">${identified.size === 0 && !picked ? "“Look closely at the cards”" : ""}</p>
+        <div id="stmtHints"></div>`;
+      document.getElementById("stmtName").addEventListener("click", nameSelectedSong);
+      CaseFile.hints(document.getElementById("stmtHints"), st.hints);
+    }
+
+    function nameSelectedSong() {
+      const st = currentStatement();
+      if (!st || selectedSongId === null) return;
+      const fb = document.getElementById("stmtFeedback");
+
+      if (selectedSongId === st.song) {
+        identified.add(st.song);
+        CaseFile.set("m_done", [...identified]);
+        newestLetter = st.song;
+        misses = 0;
+        const song = songById(st.song);
+        showToast(`Matched: "${song.title}". A letter appears on the label.`);
+        updateSongCards();
+        renderTapeLabel();
+        renderStatement();
+        updateDetectiveHUD();
+        return;
+      }
+
+      misses += 1;
+      const panel = document.getElementById("statement");
+      panel.classList.remove("nudge"); void panel.offsetWidth; panel.classList.add("nudge");
+      fb.textContent = identified.has(selectedSongId)
+        ? "That sleeve already answered another statement. Try one without a letter."
+        : (misses >= 2 ? "Not this one either. There is a hint just below if you want it." : "Not this one. Read the statement again.");
+    }
+
+    // =========================================================================
+    // 3. STEP NAVIGATION & LOADING SEQUENCE
+    // =========================================================================
+    function goToStep(stepNumber) {
+      currentStep = stepNumber;
+      [1, 3, 4].forEach(num => { document.getElementById(`step-${num}`).hidden = num !== stepNumber; });
+      document.getElementById("step-4-bottom-bar").hidden = stepNumber !== 4;
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function continueFromFanDeck() {
+      goToStep(3);
+      runLoadingSequence();
+    }
+
+    function runLoadingSequence() {
+      if (loadingInterval) clearInterval(loadingInterval);
+      let activeIdx = 0;
+      renderLoadingChecklist(activeIdx);
+      loadingInterval = setInterval(() => {
+        activeIdx++;
+        if (activeIdx < LOADING_STEPS.length) {
+          renderLoadingChecklist(activeIdx);
+        } else {
+          renderLoadingChecklist(LOADING_STEPS.length);
+          clearInterval(loadingInterval);
+          setTimeout(() => goToStep(4), 550);
+        }
+      }, 450);
+    }
+
+    function renderLoadingChecklist(activeIdx) {
+      document.getElementById("loading-checklist").innerHTML = LOADING_STEPS.map((label, idx) => {
+        const cls = idx < activeIdx ? "is-done" : (idx === activeIdx ? "is-now" : "");
+        const mark = idx < activeIdx ? "✓" : (idx === activeIdx ? "›" : "");
+        return `<div class="${cls}"><i>${mark}</i><span>${label}</span></div>`;
+      }).join("");
+    }
+
+    // =========================================================================
+    // 4. STEP 1: LINER NOTES (the four sides of Maya's Wrapped)
+    // =========================================================================
+    function renderHeroPreview() {
+      const slide = HERO_SLIDES[heroSlideIndex];
+      const cardEl = document.getElementById("hero-preview-card");
+      if (!cardEl || !slide) return;
+
+      cardEl.innerHTML = `
+        <div class="liner paper" style="--spine:${slide.accent}">
+          <div class="liner__side"><span>Liner notes</span><span>side ${heroSlideIndex + 1} of ${HERO_SLIDES.length}</span></div>
+          <p class="liner__badge">${slide.badge}</p>
+          <div class="liner__cols">
+            <div><h3>Top Artists</h3><ul>${TOP_ARTISTS.map(a => `<li>${a}</li>`).join("")}</ul></div>
+            <div><h3>Top Songs</h3><ul>${slide.topSongs.map(s => `<li>${s}</li>`).join("")}</ul></div>
+          </div>
+          <div class="liner__genre"><h3>Top Genre</h3><p>${slide.genre}</p></div>
+          <div class="liner__foot"><span>maya's wrapped</span><span>made for maya</span></div>
+        </div>`;
+
+      const dotsEl = document.getElementById("hero-dots");
+      if (dotsEl) {
+        dotsEl.innerHTML = HERO_SLIDES.map((_, idx) =>
+          `<button type="button" onclick="setHeroSlide(${idx})" class="${idx === heroSlideIndex ? "is-on" : ""}" aria-label="Liner notes side ${idx + 1}"></button>`
+        ).join("");
+      }
+      const counterEl = document.getElementById("hero-counter");
+      if (counterEl) counterEl.textContent = `0${heroSlideIndex + 1} / 0${HERO_SLIDES.length}`;
+    }
+
+    function setHeroSlide(idx) {
+      heroSlideIndex = (idx + HERO_SLIDES.length) % HERO_SLIDES.length;
+      renderHeroPreview();
+    }
+    function nextHeroSlide() { setHeroSlide(heroSlideIndex + 1); }
+    function prevHeroSlide() { setHeroSlide(heroSlideIndex - 1); }
+
+    // =========================================================================
+    // 5. STEP 4: THE CRATE (all 10 sleeves, original order)
+    // =========================================================================
+    function renderSongCards() {
+      const container = document.getElementById("song-cards-carousel");
+      container.innerHTML = MAYA_SONGS.map(song => `
+        <button type="button" class="sleeve" data-id="${song.id}" onclick="selectSongCard(${song.id})" style="--bg:${song.cardGradient};--accent:${song.geoPrimary}">
+          <span class="sleeve__rank">#${song.rank}</span>
+          <span class="sleeve__art">
+            <img src="picm/image${song.id}.png" alt="${song.title} — ${song.artist}" loading="lazy" onerror="this.onerror=null;this.style.display='none';"/>
+            <span class="sleeve__eq" aria-hidden="true"><i></i><i></i><i></i></span>
+          </span>
+          <span class="sleeve__letter" hidden></span>
+          <span class="sleeve__genre">${song.genre}</span>
+          <span class="sleeve__title">${song.title}</span>
+          <span class="sleeve__artist">${song.artist}</span>
+          <span class="sleeve__vibe">${song.vibe}</span>
+        </button>`).join("");
+      updateSongCards();
+    }
+
+    // Refresh selection, playing and letter marks without rebuilding the cards.
+    function updateSongCards() {
+      document.querySelectorAll(".sleeve").forEach(card => {
+        const id = Number(card.dataset.id);
+        card.classList.toggle("is-selected", id === selectedSongId);
+        card.classList.toggle("is-playing", id === playingSongId && !musicPlayer.paused);
+        card.setAttribute("aria-pressed", String(id === selectedSongId));
+        const letter = card.querySelector(".sleeve__letter");
+        const found = identified.has(id);
+        letter.hidden = !found;
+        letter.textContent = found ? LABEL_LETTERS[id - 1] : "";
+      });
+    }
+
+    function markSelection(song) {
+      const labelEl = document.getElementById("bottom-selection-label");
+      labelEl.innerHTML = `Selected track: <b>${song.title}</b> — ${song.artist}`;
+      document.getElementById("start-listening-btn").disabled = false;
+      const pick = document.getElementById("stmtPick");
+      const nameBtn = document.getElementById("stmtName");
+      if (pick) pick.innerHTML = `Your pick: <b>${song.title}</b> by ${song.artist}`;
+      if (nameBtn) nameBtn.disabled = false;
+      const fb = document.getElementById("stmtFeedback");
+      if (fb && currentStatement()) fb.textContent = "";
+    }
+
+    function selectSongCard(songId) {
+      selectedSongId = songId;
+      const song = songById(songId);
+      updateSongCards();
+      markSelection(song);
+      updatePlayerDisplay();
+    }
+
+    function scrollSongCards(direction) {
+      document.getElementById("song-cards-carousel").scrollBy({ left: direction * 260, behavior: "smooth" });
+    }
+
+    // =========================================================================
+    // 6. DETECTIVE NOTEBOOK
+    // =========================================================================
+    function updateDetectiveHUD() {
+      const count = identified.size;
+      document.getElementById("found-clues-count").textContent = count;
+      document.getElementById("drawer-clue-count").textContent = count;
+      document.getElementById("collected-clues-list").innerHTML = STATEMENTS.map((st, i) => {
+        const song = songById(st.song);
+        return identified.has(st.song)
+          ? `<li><b>Statement ${i + 1}</b> was track #${song.rank}, <b>${song.title}</b> by ${song.artist}. Letter: <b>${LABEL_LETTERS[song.id - 1]}</b></li>`
+          : `<li>Statement ${i + 1}: not matched yet</li>`;
+      }).join("");
+    }
+
+    function toggleDetectiveDrawer() {
+      updateDetectiveHUD();
+      const drawer = document.getElementById("detective-drawer");
+      if (drawer.open) drawer.close(); else drawer.showModal();
+    }
+    document.getElementById("detective-drawer").addEventListener("click", e => { if (e.target.id === "detective-drawer") e.target.close(); });
+
+    // =========================================================================
+    // 7. LOCAL MP3 PLAYER + FULL PLAYBACK CONTROLS (same wiring as before)
+    // =========================================================================
+    const musicPlayer = document.getElementById("music-player-controls");
+    const playerSeek = document.getElementById("player-seek");
+    const playerPlayPause = document.getElementById("player-play-pause");
+
+    const songPathFor = song => "music/" + song.file.split("/").map(part => encodeURIComponent(part)).join("/");
+
+    function formatPlayerTime(seconds) {
+      if (!Number.isFinite(seconds)) return "0:00";
+      const mins = Math.floor(seconds / 60);
+      const secs = Math.floor(seconds % 60).toString().padStart(2, "0");
+      return `${mins}:${secs}`;
+    }
+
+    function updatePlayerDisplay() {
+      const duration = musicPlayer.duration || 0;
+      const current = musicPlayer.currentTime || 0;
+      document.getElementById("player-current-time").textContent = formatPlayerTime(current);
+      document.getElementById("player-duration").textContent = formatPlayerTime(duration);
+      if (playerSeek && !playerSeek.matches(":active")) {
+        playerSeek.value = duration ? (current / duration) * 100 : 0;
+      }
+      if (playerPlayPause) playerPlayPause.textContent = musicPlayer.paused ? "▶" : "Ⅱ";
+      const startBtn = document.getElementById("start-listening-btn");
+      if (startBtn && selectedSongId !== null) {
+        const label = startBtn.querySelector("span");
+        const sameTrack = selectedSongId === playingSongId;
+        if (label) label.textContent = !sameTrack ? "Start Listening" : (musicPlayer.paused ? (musicPlayer.currentTime > 0 ? "Resume Listening" : "Start Listening") : "Pause Listening");
+      }
+    }
+
+    function updatePlayerTrack(song) {
+      document.getElementById("player-track-title").textContent = song.title;
+      document.getElementById("player-track-artist").textContent = song.artist;
+      const art = document.getElementById("player-artwork");
+      art.innerHTML = `<img src="picm/image${song.id}.png" alt="" onerror="this.onerror=null;this.style.display='none'">`;
+    }
+
+    // select = false is used when the tape moves on by itself, so the
+    // sleeve Maya picked for the current statement is not changed under her.
+    function playSongById(songId, select = true) {
+      const song = songById(songId);
+      if (!song || !song.file) return;
+      playingSongId = song.id;
+      if (select) { selectedSongId = song.id; markSelection(song); }
+      updateSongCards();
+      updatePlayerTrack(song);
+      const songPath = songPathFor(song);
+      if (musicPlayer.getAttribute("src") !== songPath) {
+        musicPlayer.pause();
+        musicPlayer.src = songPath;
+        musicPlayer.load();
+      }
+      musicPlayer.play().then(() => {
+        showToast(`Playing "${song.title}" by ${song.artist}`);
+        updatePlayerDisplay();
+      }).catch(() => {
+        showToast(`Couldn't play "${song.title}". Check the exact MP3 filename in music/.`);
+        updatePlayerDisplay();
+      });
+    }
+
+    function handleStartListening() {
+      if (selectedSongId === null) return;
+      const song = songById(selectedSongId);
+      if (!song) return;
+      if (musicPlayer.getAttribute("src") !== songPathFor(song)) {
+        playSongById(song.id);
+      } else if (musicPlayer.paused) {
+        musicPlayer.play().then(() => showToast(`Playing "${song.title}"`)).catch(() => showToast("Unable to play this MP3. Check its filename."));
+      } else {
+        musicPlayer.pause();
+        showToast(`Paused "${song.title}"`);
+      }
+      updatePlayerDisplay();
+    }
+
+    function togglePlayback() {
+      if (!musicPlayer.getAttribute("src")) {
+        if (selectedSongId !== null) playSongById(selectedSongId);
+        return;
+      }
+      if (musicPlayer.paused) musicPlayer.play().catch(() => showToast("Unable to resume playback."));
+      else musicPlayer.pause();
+    }
+
+    function playAdjacentTrack(direction, select = true) {
+      const from = playingSongId !== null ? playingSongId : selectedSongId;
+      if (from === null) {
+        playSongById(direction > 0 ? MAYA_SONGS[0].id : MAYA_SONGS[MAYA_SONGS.length - 1].id, select);
+        return;
+      }
+      const index = MAYA_SONGS.findIndex(song => song.id === from);
+      const nextIndex = (index + direction + MAYA_SONGS.length) % MAYA_SONGS.length;
+      playSongById(MAYA_SONGS[nextIndex].id, select);
+    }
+
+    function seekTrack(value) {
+      if (Number.isFinite(musicPlayer.duration)) musicPlayer.currentTime = (Number(value) / 100) * musicPlayer.duration;
+    }
+
+    function setPlayerVolume(value) {
+      musicPlayer.volume = Number(value);
+    }
+
+    musicPlayer.volume = 0.85;
+    musicPlayer.addEventListener("timeupdate", updatePlayerDisplay);
+    musicPlayer.addEventListener("loadedmetadata", updatePlayerDisplay);
+    musicPlayer.addEventListener("durationchange", updatePlayerDisplay);
+    musicPlayer.addEventListener("play", () => { updatePlayerDisplay(); updateSongCards(); });
+    musicPlayer.addEventListener("pause", () => { updatePlayerDisplay(); updateSongCards(); });
+    musicPlayer.addEventListener("ended", () => {
+      if (playingSongId !== null) playAdjacentTrack(1, false);
+    });
+    musicPlayer.addEventListener("error", () => {
+      if (musicPlayer.getAttribute("src")) showToast("Audio file not found. Verify the MP3 name inside music/.");
+    });
+
+    function showToast(msg) { CaseFile.toast(msg); }
+
+    // =========================================================================
+    // 8. INITIALIZE ON PAGE LOAD
+    // =========================================================================
+    window.addEventListener("DOMContentLoaded", () => {
+      renderHeroPreview();
+      renderSongCards();
+      renderTapeLabel();
+      renderStatement();
+      updateDetectiveHUD();
+      CaseFile.hints(document.getElementById("notebookHints"), [
+        "Each statement describes exactly one of the ten songs. Pick its sleeve, then press “This is the one”.",
+        "Every song you match writes one letter on the tape label, at its track number.",
+        "When the label is full, read it like a sentence. Its first word is your digit."
+      ]);
+      // Coming back mid-case: skip the intro and go straight to the crate.
+      if (identified.size > 0 || CaseFile.get("m") != null) goToStep(4);
+      heroAutoTimer = setInterval(() => {
+        if (currentStep === 1) nextHeroSlide();
+      }, 4500);
+    });
+  </script>
+</body>
+</html>
